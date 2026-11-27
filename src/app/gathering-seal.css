@@ -6,26 +6,111 @@
   height: 100%;
   overflow: visible;
   pointer-events: none;
-  color: #ebd0a0;
-  stroke-width: .75px;
-  filter: drop-shadow(0 0 6px rgba(236, 190, 120, 0.28));
+  color: #f3d298;
+  stroke-width: .85px;
+  filter:
+    drop-shadow(0 0 6px rgba(244, 198, 120, 0.55))
+    drop-shadow(0 0 18px rgba(218, 158, 86, 0.34));
 }
 
 [data-theme="light"] .gathering-seal {
-  color: #a67843;
-  filter: drop-shadow(0 0 4px rgba(182, 132, 70, 0.16));
+  color: #9c6b32;
+  filter:
+    drop-shadow(0 0 5px rgba(196, 142, 68, 0.34))
+    drop-shadow(0 0 14px rgba(176, 122, 54, 0.18));
 }
 
-.gathering-seal :is(path, circle, line) { vector-effect: non-scaling-stroke; }
+.gathering-seal :is(path, circle, line, rect) {
+  vector-effect: non-scaling-stroke;
+}
+
+.gathering-shockwave {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
 
 @media (prefers-reduced-motion: no-preference) {
-  .gathering-seal-dial,
-  .gathering-seal-lattice {
+  .gathering-seal-body {
     transform-box: fill-box;
     transform-origin: center;
-    animation: gathering-seal-turn 32s linear infinite;
+    animation: gathering-seal-unfurl 820ms cubic-bezier(.16, .84, .28, 1) both;
   }
-  .gathering-seal-lattice { animation-duration: 46s; animation-direction: reverse; }
+
+  .gathering-seal-outer {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: gathering-seal-turn 28s linear infinite;
+  }
+
+  .gathering-seal-mid {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: gathering-seal-turn 18s linear infinite reverse;
+  }
+
+  .gathering-seal-inner {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: gathering-seal-turn 22s linear infinite;
+  }
+
+  .gathering-seal-star {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: gathering-star-breathe 1.6s ease-in-out infinite alternate;
+  }
+
+  .gathering-shockwave.wave-1 {
+    animation: gathering-shockwave-out 1150ms cubic-bezier(.12, .72, .22, 1) 40ms both;
+  }
+
+  .gathering-shockwave.wave-2 {
+    animation: gathering-shockwave-out 1350ms cubic-bezier(.12, .72, .22, 1) 240ms both;
+  }
 }
 
-@keyframes gathering-seal-turn { to { transform: rotate(1turn); } }
+@keyframes gathering-seal-unfurl {
+  0% {
+    opacity: 0;
+    transform: scale(0.32) rotate(-42deg);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes gathering-seal-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes gathering-star-breathe {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+}
+
+@keyframes gathering-shockwave-out {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.28);
+  }
+  65% {
+    opacity: 0.42;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
+}

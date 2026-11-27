@@ -135,19 +135,33 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 176%;
+  width: 235%;
   height: auto;
   aspect-ratio: 1;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(calc(0.94 + var(--aura, 0) * 0.14));
   pointer-events: none;
-  color: #efd19e;
-  opacity: calc(0.22 + var(--aura, 0) * 0.78);
-  filter: drop-shadow(0 0 calc(4px + var(--aura, 0) * 10px) rgba(238, 194, 122, 0.55));
+  color: #f3d49b;
+  opacity: calc(0.28 + var(--aura, 0) * 0.72);
+  filter:
+    drop-shadow(0 0 calc(5px + var(--aura, 0) * 14px) rgba(242, 196, 118, 0.65))
+    drop-shadow(0 0 calc(10px + var(--aura, 0) * 26px) rgba(208, 148, 86, 0.35));
   transition: opacity 220ms ease;
 }
+.charge-mandala-outer,
+.charge-mandala-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .charge-mandala-outer { animation: charge-mandala-spin 26s linear infinite; }
+  .charge-mandala-inner { animation: charge-mandala-spin 18s linear infinite reverse; }
+  .draw-intro[data-charging="true"] .charge-mandala-outer { animation-duration: 7s; }
+  .draw-intro[data-charging="true"] .charge-mandala-inner { animation-duration: 5s; }
+}
+@keyframes charge-mandala-spin { to { transform: rotate(1turn); } }
 [data-theme="light"] .charge-mandala-ring {
-  color: #a6763e;
-  filter: drop-shadow(0 0 calc(3px + var(--aura, 0) * 8px) rgba(180, 128, 64, 0.35));
+  color: #9e6d32;
+  filter: drop-shadow(0 0 calc(4px + var(--aura, 0) * 10px) rgba(182, 128, 60, 0.38));
 }
 .draw-intro[data-charging="true"] .charge-deck-button::before,
 .draw-intro[data-charging="true"] .charge-deck-button::after {

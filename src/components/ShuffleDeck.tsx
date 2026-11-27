@@ -16,7 +16,7 @@ import '@/app/carousel-rail.css';
 const CHARGE_MS = 1200;
 const OPENING_MS = 950;
 const SLOT_LANDING_MS = 360;
-const ASCENT_AND_HOLD_MS = 2150;
+const ASCENT_AND_HOLD_MS = 2550;
 const CAROUSEL_SPEED = 1.15; // cards / second
 
 const RAIL_EDGE = 4.65;
@@ -392,31 +392,67 @@ export function ShuffleDeck() {
             <div className="charge-orbit relative">
               <svg
                 className="charge-mandala-ring"
-                viewBox="-105 -105 210 210"
+                viewBox="-130 -130 260 260"
                 fill="none"
                 aria-hidden="true"
               >
-                <circle r="90" stroke="currentColor" strokeWidth="0.7" strokeDasharray="2 5" opacity="0.26" />
+                {/* 外环 12 宫刻度与虚线星轨 */}
+                <g className="charge-mandala-outer">
+                  <circle r="118" stroke="currentColor" strokeWidth="0.65" opacity="0.34" />
+                  <circle r="112" stroke="currentColor" strokeWidth="0.85" strokeDasharray="2 6" opacity="0.52" />
+                  {Array.from({ length: 24 }, (_, idx) => (
+                    <line
+                      key={idx}
+                      x1="0"
+                      y1="-118"
+                      x2="0"
+                      y2={idx % 2 === 0 ? '-109' : '-113'}
+                      stroke="currentColor"
+                      strokeWidth={idx % 6 === 0 ? '1.2' : '0.6'}
+                      opacity={idx % 6 === 0 ? '0.85' : '0.42'}
+                      transform={`rotate(${idx * 15})`}
+                    />
+                  ))}
+                  {[0, 90, 180, 270].map((deg) => (
+                    <path
+                      key={deg}
+                      transform={`rotate(${deg})`}
+                      d="M0 -127 L3.6 -116 0 -108 -3.6 -116 Z"
+                      fill="currentColor"
+                      opacity="0.82"
+                    />
+                  ))}
+                </g>
+
+                {/* 中环逆向八芒神圣几何阵（随蓄力 --aura 点亮） */}
+                <g className="charge-mandala-inner">
+                  <rect x="-71" y="-71" width="142" height="142" stroke="currentColor" strokeWidth="0.75" opacity="0.48" />
+                  <rect
+                    x="-71"
+                    y="-71"
+                    width="142"
+                    height="142"
+                    stroke="currentColor"
+                    strokeWidth="0.75"
+                    opacity="0.48"
+                    transform="rotate(45)"
+                  />
+                  <circle r="100" stroke="currentColor" strokeWidth="0.6" strokeDasharray="1.5 5" opacity="0.4" />
+                </g>
+
+                {/* 蓄力进度金环 */}
+                <circle r="90" stroke="currentColor" strokeWidth="0.7" strokeDasharray="2 5" opacity="0.32" />
                 <circle
                   ref={ringCircleRef}
                   r="90"
                   stroke="currentColor"
-                  strokeWidth="1.8"
+                  strokeWidth="2.4"
                   strokeLinecap="round"
                   strokeDasharray="565.48"
                   strokeDashoffset="565.48"
                   transform="rotate(-90)"
                   className="charge-mandala-progress"
                 />
-                {[0, 90, 180, 270].map((deg) => (
-                  <path
-                    key={deg}
-                    transform={`rotate(${deg})`}
-                    d="M0 -96 L2.4 -90 0 -84 -2.4 -90 Z"
-                    fill="currentColor"
-                    opacity="0.55"
-                  />
-                ))}
               </svg>
               {[4, 3, 2, 1, 0].map((depth) => (
                 <span

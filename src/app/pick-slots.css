@@ -7,14 +7,14 @@
 }
 
 .gathering-field {
-  --field-ground-height: calc(var(--slot-width) * .72);
-  --field-rise: max(76px, calc(var(--ascent-y) - var(--slot-width) * var(--hero-scale) * .55 + 18px));
+  --field-ground-height: calc(var(--slot-width) * 1.05);
+  --field-rise: max(120px, calc(var(--ascent-y) - var(--slot-width) * var(--hero-scale) * .38 + 34px));
   position: absolute;
   z-index: 0;
   pointer-events: none;
   left: 50%;
-  top: calc(var(--slot-width) * .42);
-  width: min(94%, calc((var(--seat-count) + 1.45) * var(--slot-width) + (var(--seat-count) - 1) * var(--slot-gap)));
+  top: calc(var(--slot-width) * .48);
+  width: min(98vw, calc((var(--seat-count) + 2.35) * var(--slot-width) + (var(--seat-count) - 1) * var(--slot-gap)));
   height: var(--field-ground-height);
   transform: translate(-50%, -50%);
 }
