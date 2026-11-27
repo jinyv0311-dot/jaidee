@@ -2,14 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Copy, Download, Share2, Smartphone, Sparkles, X } from 'lucide-react';
+import { Check, Copy, Download, Share2, Sparkles, X } from 'lucide-react';
 import { cardName } from '@/lib/cardName';
 import { getMessages } from '@/lib/i18n';
 import { getTodayLuckyColor } from '@/lib/luckyColor';
 import { getSpread, positionLabel } from '@/lib/spreads';
 import type { DrawnCard, Locale, SpreadKey } from '@/types';
-
-type PosterMode = 'card' | 'wallpaper';
 
 function loadImg(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -117,14 +115,13 @@ async function renderPosterDataUrl({
   spreadKey,
   excerpt,
   locale,
-  mode,
 }: {
   drawn: DrawnCard[];
   spreadKey: SpreadKey;
   excerpt: string;
   locale: Locale;
-  mode: PosterMode;
 }): Promise<string> {
+  const W = 900;
   const t = getMessages(locale);
   const lucky = getTodayLuckyColor(locale);
   const single = drawn.length === 1;
@@ -138,177 +135,6 @@ async function renderPosterDataUrl({
       ? '"Noto Serif Thai", "Thonburi", Georgia, serif'
       : '"Songti SC", "STSong", Georgia, serif';
 
-  const images = await Promise.all(
-    drawn.map((d) =>
-      d.card.name_short ? loadImg(`/cards/${d.card.name_short}`) : Promise.resolve(null)
-    )
-  );
-
-  // ============== 模式 B：9:19.5 泰式开运锁屏壁纸 (1080 × 2340) ==============
-  if (mode === 'wallpaper') {
-    const W = 1080;
-    const H = 2340;
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return '';
-
-    // 1. 深邃夜空基底 + 今日泰式幸运色圣坛辉光（顶部 26% 刻意留暗留白，适配手机锁屏时钟）
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#090812');
-    bg.addColorStop(0.45, '#120f1e');
-    bg.addColorStop(1, '#08070f');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    const auraCenterY = H * 0.49;
-    const luckyGlow = ctx.createRadialGradient(W / 2, auraCenterY, 40, W / 2, auraCenterY, 590);
-    luckyGlow.addColorStop(0, hexToRgba(lucky.hex, 0.34));
-    luckyGlow.addColorStop(0.48, hexToRgba(lucky.secondaryHex, 0.14));
-    luckyGlow.addColorStop(1, 'rgba(9, 8, 18, 0)');
-    ctx.fillStyle = luckyGlow;
-    ctx.fillRect(0, 0, W, H);
-
-    // 繁星点缀
-    let seed = 20261127;
-    const rand = () => {
-      seed = (1664525 * seed + 1013904223) >>> 0;
-      return seed / 4294967296;
-    };
-    for (let i = 0; i < 95; i++) {
-      const sx = rand() * W;
-      const sy = rand() * H;
-      const sr = 0.8 + rand() * 1.6;
-      ctx.fillStyle = `rgba(244, 232, 208, ${(0.12 + rand() * 0.4).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 中央精密星盘神圣几何环
-    ctx.save();
-    ctx.translate(W / 2, auraCenterY);
-    ctx.strokeStyle = 'rgba(236, 206, 158, 0.24)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(0, 0, 390, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.setLineDash([4, 12]);
-    ctx.strokeStyle = 'rgba(236, 206, 158, 0.32)';
-    ctx.beginPath();
-    ctx.arc(0, 0, 428, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.strokeStyle = hexToRgba(lucky.hex, 0.38);
-    ctx.beginPath();
-    ctx.arc(0, 0, 466, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-
-    // 2. 牌面置于锁屏黄金视觉中心（Y ≈ 740 ~ 1420，完美避开上方锁屏时间与下方手电筒按钮）
-    const cardW = single ? 360 : 254;
-    const cardH = single ? 620 : 438;
-    const gap = 36;
-    const totalW = drawn.length * cardW + (drawn.length - 1) * gap;
-    const startX = (W - totalW) / 2;
-    const cardY = auraCenterY - cardH / 2 - 20;
-
-    drawn.forEach((d, i) => {
-      const x = startX + i * (cardW + gap);
-      const localName = cardName(d.card, locale);
-      const orientText = d.reversed ? t.reversed : t.upright;
-
-      ctx.save();
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
-      ctx.shadowBlur = 42;
-      ctx.shadowOffsetY = 18;
-      ctx.fillStyle = '#241f2d';
-      roundedRect(ctx, x, cardY, cardW, cardH, 20);
-      ctx.fill();
-      ctx.restore();
-
-      const img = images[i];
-      if (img) {
-        const pad = 9;
-        const innerW = cardW - pad * 2;
-        const innerH = cardH - pad * 2;
-        ctx.save();
-        roundedRect(ctx, x + pad, cardY + pad, innerW, innerH, 14);
-        ctx.clip();
-        ctx.translate(x + cardW / 2, cardY + cardH / 2);
-        if (d.reversed) ctx.rotate(Math.PI);
-        drawCoverImage(ctx, img, innerW, innerH);
-        ctx.restore();
-      }
-
-      ctx.strokeStyle = 'rgba(238, 212, 166, 0.8)';
-      ctx.lineWidth = 2.5;
-      roundedRect(ctx, x, cardY, cardW, cardH, 20);
-      ctx.stroke();
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#f2d9ad';
-      ctx.font = `500 ${single ? 30 : 24}px ${fontSerif}`;
-      ctx.fillText(
-        single ? `✦ ${localName} ✦` : `${localName} · ${orientText}`,
-        x + cardW / 2,
-        cardY + cardH + 54
-      );
-    });
-
-    // 3. 下半区精炼疗愈短句（最多 3 行，保持锁屏高级极简呼吸感）
-    const quoteTopY = cardY + cardH + 150;
-    ctx.strokeStyle = 'rgba(224, 168, 106, 0.34)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(260, quoteTopY - 34);
-    ctx.lineTo(W - 260, quoteTopY - 34);
-    ctx.stroke();
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#f3eef8';
-    ctx.font = `400 32px ${fontSans}`;
-    const shortLines = wrapLines(ctx, excerpt, W - 220, locale, 3);
-    shortLines.forEach((line, idx) => {
-      ctx.fillText(line, W / 2, quoteTopY + 26 + idx * 54);
-    });
-
-    // 4. 泰式今日幸运色点缀 + 底部极简署名（留出底部安全区）
-    const badgeY = H - 256;
-    const badgeLabel =
-      locale === 'zh'
-        ? `今日幸运色 · ${lucky.colorName} · ${lucky.blessing}`
-        : `สีมงคล${lucky.dayName} · ${lucky.colorName}`;
-    ctx.font = `400 24px ${fontSans}`;
-    const pillW = Math.min(W - 140, ctx.measureText(badgeLabel).width + 92);
-    ctx.fillStyle = 'rgba(22, 19, 34, 0.72)';
-    ctx.strokeStyle = hexToRgba(lucky.hex, 0.55);
-    ctx.lineWidth = 1.5;
-    roundedRect(ctx, (W - pillW) / 2, badgeY - 28, pillW, 56, 28);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = lucky.hex;
-    ctx.beginPath();
-    ctx.arc((W - pillW) / 2 + 32, badgeY, 8, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#e7dfef';
-    ctx.fillText(badgeLabel, W / 2 + 12, badgeY + 8);
-
-    ctx.fillStyle = 'rgba(235, 210, 164, 0.62)';
-    ctx.font = '500 22px Georgia, serif';
-    ctx.fillText('✦   J A I D E E   ✦', W / 2, H - 150);
-
-    return canvas.toDataURL('image/png');
-  }
-
-  // ============== 模式 A：经典签文卡片海报 (900 × 自适应高) ==============
-  const W = 900;
   const measureCanvas = document.createElement('canvas');
   const mctx = measureCanvas.getContext('2d');
   if (!mctx) return '';
@@ -391,6 +217,12 @@ async function renderPosterDataUrl({
   ctx.fillStyle = '#beb3ce';
   ctx.font = `400 19px ${fontSans}`;
   ctx.fillText(`${spreadTitle}  ·  ${dateStr}`, W / 2, 144);
+
+  const images = await Promise.all(
+    drawn.map((d) =>
+      d.card.name_short ? loadImg(`/cards/${d.card.name_short}`) : Promise.resolve(null)
+    )
+  );
 
   const gap = 34;
   const totalW = drawn.length * cardW + (drawn.length - 1) * gap;
@@ -500,10 +332,9 @@ export function ShareReadingActions({
   const t = getMessages(locale);
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<PosterMode>('card');
   const [posterState, setPosterState] = useState<{ key: string; url: string } | null>(null);
 
-  const posterKey = `${mode}|${spreadKey ?? ''}|${locale}|${drawn.map((d) => `${d.card.id}${d.reversed ? 'R' : ''}`).join('-')}|${responseText.length}`;
+  const posterKey = `${spreadKey ?? ''}|${locale}|${drawn.map((d) => `${d.card.id}${d.reversed ? 'R' : ''}`).join('-')}|${responseText.length}`;
   const posterUrl = posterState?.key === posterKey ? posterState.url : '';
   const rendering = open && !posterUrl;
 
@@ -534,7 +365,7 @@ export function ShareReadingActions({
         ? paragraphs.join('\n')
         : paragraphs[paragraphs.length - 1];
 
-    void renderPosterDataUrl({ drawn, spreadKey, excerpt, locale, mode }).then((url) => {
+    void renderPosterDataUrl({ drawn, spreadKey, excerpt, locale }).then((url) => {
       if (!cancelled) {
         setPosterState({ key: posterKey, url });
       }
@@ -543,7 +374,7 @@ export function ShareReadingActions({
     return () => {
       cancelled = true;
     };
-  }, [open, drawn, spreadKey, responseText, locale, mode, posterKey, posterUrl]);
+  }, [open, drawn, spreadKey, responseText, locale, posterKey, posterUrl]);
 
   if (!spreadKey || !responseText.trim()) return null;
 
@@ -570,7 +401,7 @@ export function ShareReadingActions({
 
   const downloadOrShare = async () => {
     if (!posterUrl) return;
-    const filename = `jaidee-${mode === 'wallpaper' ? 'wallpaper' : 'reading'}-${Date.now()}.png`;
+    const filename = `jaidee-reading-${Date.now()}.png`;
     try {
       const res = await fetch(posterUrl);
       const blob = await res.blob();
@@ -596,18 +427,13 @@ export function ShareReadingActions({
     a.click();
   };
 
-  const modalSubtitle =
-    mode === 'wallpaper'
-      ? locale === 'zh'
-        ? '9:19.5 手机锁屏比例 · 融入今日幸运色并预留顶部时钟区'
-        : 'สัดส่วนหน้าจอมือถือ 9:19.5 · ผสานสีมงคลวันนี้และเว้นพื้นที่นาฬิกา'
-      : isDaily
-        ? locale === 'zh'
-          ? '今日灵感签 · 可保存图片或直接分享'
-          : 'การ์ดพลังงานวันนี้ · บันทึกหรือแชร์ได้เลย'
-        : locale === 'zh'
-          ? '已自动隐去私密提问，仅保留牌面与核心指引'
-          : 'ซ่อนคำถามส่วนตัวแล้ว เหลือเพียงไพ่และข้อคิดสำคัญ';
+  const modalSubtitle = isDaily
+    ? locale === 'zh'
+      ? '今日灵感签 · 可保存图片或直接分享'
+      : 'การ์ดพลังงานวันนี้ · บันทึกหรือแชร์ได้เลย'
+    : locale === 'zh'
+      ? '已自动隐去私密提问，仅保留牌面与核心指引'
+      : 'ซ่อนคำถามส่วนตัวแล้ว เหลือเพียงไพ่และข้อคิดสำคัญ';
 
   const modalNode =
     open && typeof document !== 'undefined'
@@ -626,7 +452,7 @@ export function ShareReadingActions({
             onClick={() => setOpen(false)}
           >
             <div
-              className="fade-in-up flex max-h-[92dvh] w-full max-w-[440px] flex-col gap-3 rounded-2xl p-4 sm:p-5"
+              className="fade-in-up flex max-h-[92dvh] w-full max-w-[430px] flex-col gap-3.5 rounded-2xl p-4 sm:p-5"
               style={{
                 background: 'color-mix(in srgb, var(--color-surface) 96%, #14111f)',
                 border: '1px solid rgba(224, 168, 106, 0.36)',
@@ -658,45 +484,6 @@ export function ShareReadingActions({
                 </button>
               </div>
 
-              {/* 签文卡 / 9:19.5 开运锁屏壁纸 切换 */}
-              <div
-                className="grid grid-cols-2 gap-1 rounded-full p-1"
-                style={{
-                  background: 'var(--color-surface-raised)',
-                  border: '1px solid var(--color-border)',
-                }}
-                role="tablist"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === 'card'}
-                  onClick={() => setMode('card')}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-medium transition-all"
-                  style={{
-                    background: mode === 'card' ? 'var(--color-accent-soft)' : 'transparent',
-                    color: mode === 'card' ? 'var(--color-accent)' : 'var(--color-text-muted)',
-                  }}
-                >
-                  <Sparkles size={13} aria-hidden="true" />
-                  <span>{locale === 'zh' ? '签文海报' : 'การ์ดข้อความ'}</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === 'wallpaper'}
-                  onClick={() => setMode('wallpaper')}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-medium transition-all"
-                  style={{
-                    background: mode === 'wallpaper' ? 'var(--color-accent-soft)' : 'transparent',
-                    color: mode === 'wallpaper' ? 'var(--color-accent)' : 'var(--color-text-muted)',
-                  }}
-                >
-                  <Smartphone size={13} aria-hidden="true" />
-                  <span>{locale === 'zh' ? '开运锁屏 9:19.5' : 'วอลเปเปอร์สายมู'}</span>
-                </button>
-              </div>
-
               <div
                 className="flex min-h-[280px] flex-1 items-center justify-center overflow-hidden rounded-xl p-2.5"
                 style={{
@@ -713,7 +500,7 @@ export function ShareReadingActions({
                   <img
                     src={posterUrl}
                     alt={t.shareCard}
-                    className="max-h-[58dvh] w-auto rounded-lg object-contain shadow-2xl"
+                    className="max-h-[60dvh] w-auto rounded-lg object-contain shadow-2xl"
                   />
                 )}
               </div>
@@ -741,13 +528,7 @@ export function ShareReadingActions({
                   onClick={() => void downloadOrShare()}
                 >
                   <Download size={15} aria-hidden="true" />
-                  <span>
-                    {mode === 'wallpaper'
-                      ? locale === 'zh'
-                        ? '保存锁屏壁纸'
-                        : 'บันทึกวอลเปเปอร์'
-                      : t.savePoster}
-                  </span>
+                  <span>{t.savePoster}</span>
                 </button>
               </div>
             </div>
