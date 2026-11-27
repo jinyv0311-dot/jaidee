@@ -1,0 +1,205 @@
+.pick-tableau-stage {
+  --slot-width: clamp(62px, min(9.1vw, 16.25svh), 126px);
+  --slot-gap: clamp(14px, 2.2vw, 32px);
+  position: relative;
+  isolation: isolate;
+  margin: clamp(8px, 1.8svh, 14px) auto 0;
+}
+
+.gathering-field {
+  --field-ground-height: calc(var(--slot-width) * .72);
+  --field-rise: max(76px, calc(var(--ascent-y) - var(--slot-width) * var(--hero-scale) * .55 + 18px));
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  left: 50%;
+  top: calc(var(--slot-width) * .42);
+  width: min(94%, calc((var(--seat-count) + 1.45) * var(--slot-width) + (var(--seat-count) - 1) * var(--slot-gap)));
+  height: var(--field-ground-height);
+  transform: translate(-50%, -50%);
+}
+
+.pick-tableau {
+  display: flex;
+  align-items: start;
+  justify-content: center;
+  gap: var(--slot-gap);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pick-tableau-slot {
+  --slot-slant: calc(var(--seat) * -10deg);
+  --flight-x: calc(var(--seat) * (var(--hero-step) - var(--slot-width) - var(--slot-gap)));
+  /* 自然古典拱形弧度：中间主牌微抬，两侧副牌沿圆弧自然微落，不再出现外角翘起的 V 字下陷 */
+  --arc-drop: calc(var(--seat-abs, 0) * 11px);
+  width: var(--slot-width);
+  text-align: center;
+}
+
+.pick-tableau-target {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: calc(var(--slot-width) * 1.1);
+  padding: 0;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  perspective: calc(var(--slot-width) * 7);
+  overflow: visible;
+}
+
+.pick-tableau-bed,
+.pick-tableau-card {
+  z-index: 1;
+  position: absolute;
+  width: 100%;
+  height: calc(var(--slot-width) * 1.62);
+  left: 0;
+  top: 50%;
+  border-radius: 8%;
+  pointer-events: none;
+  transform: translateY(-50%) skewX(calc(0deg - var(--slot-slant))) rotateX(55deg);
+}
+
+.pick-tableau-bed {
+  border: 1px dashed #d9bd8d75;
+  background: radial-gradient(ellipse, #e2bc7720, #19151d24 73%);
+  box-shadow: 0 1px 3px #0009;
+}
+
+.pick-tableau-bed::after {
+  content: '';
+  position: absolute;
+  inset: 34% 29%;
+  background: linear-gradient(130deg, #dec08a70, #b39d7e40);
+  clip-path: polygon(50% 0,55% 40%,82% 22%,62% 45%,100% 50%,62% 55%,82% 78%,55% 60%,50% 100%,45% 60%,18% 78%,38% 55%,0 50%,38% 45%,18% 22%,45% 40%);
+}
+
+.pick-tableau-card {
+  top: calc(50% - 7%);
+  border: 1.5px solid #e4c38e;
+  background: #14101a url('/card-backs/moon-orbit.svg') center / 100% 100% no-repeat;
+  box-shadow: 0 2px 0 #32271c, 0 4px 0 #a58862, 0 11px 10px #000a, 0 0 7px #ddba7940;
+  animation: tableau-settle .34s ease-out both;
+  transform: translate(0, -50%) skewX(calc(0deg - var(--slot-slant))) rotateX(55deg) rotateZ(0deg) scale(1);
+  transition: filter .18s;
+}
+
+/* 顶部中轴精致冠冕徽章：居中骑跨上金框，100% 不遮挡牌面四角星轨纹饰 */
+.pick-tableau-seal {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 18%;
+  aspect-ratio: 1;
+  color: #f6e3ba;
+  background: radial-gradient(circle at 50% 35%, #2a212c, #130f18);
+  border: 1px solid #e5c48c;
+  border-radius: 50%;
+  font: 600 calc(var(--slot-width) * .125)/1 Georgia, serif;
+  box-shadow: 0 2px 8px rgba(8, 6, 14, 0.55), 0 0 8px rgba(238, 198, 132, 0.38);
+  opacity: 0;
+}
+
+/* 汇聚升空时，牌阵位置名（如“过去 / 现在 / 未来”）优雅随牌浮现在每张牌正下方，不再孤零零遗留在屏幕最底端 */
+.pick-tableau-card-role {
+  position: absolute;
+  left: 50%;
+  bottom: -19px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 500 calc(var(--slot-width) * .102)/1.25 'Songti SC', 'STSong', 'Noto Serif Thai', Georgia, serif;
+  letter-spacing: 0.08em;
+  color: #f2dfb8;
+  text-shadow: 0 1px 6px rgba(8, 6, 14, 0.75);
+  opacity: 0;
+}
+[data-theme="light"] .pick-tableau-card-role {
+  color: #634625;
+  text-shadow: 0 1px 6px rgba(255, 252, 246, 0.95);
+}
+
+.pick-tableau[data-gathering=true] {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.pick-tableau[data-gathering=true] .pick-tableau-card {
+  transform: translate(var(--flight-x), calc(-50% - var(--ascent-y) + var(--slot-width) * .077 + var(--arc-drop)))
+    skewX(0deg) rotateX(0deg) rotateZ(calc(var(--seat) * 5.2deg)) scale(var(--hero-scale));
+  border-color: #eed09b;
+  box-shadow:
+    0 18px 36px rgba(14, 10, 22, 0.34),
+    0 0 0 1px rgba(229, 195, 141, 0.65),
+    0 0 22px rgba(224, 174, 104, 0.32);
+}
+[data-theme="light"] .pick-tableau[data-gathering=true] .pick-tableau-card {
+  border-color: #d6af72;
+  box-shadow:
+    0 20px 38px rgba(58, 42, 28, 0.22),
+    0 0 0 1px rgba(196, 150, 86, 0.55),
+    0 0 20px rgba(218, 168, 98, 0.24);
+}
+
+.pick-tableau[data-gathering=true] .pick-tableau-seal { opacity: 1; }
+.pick-tableau[data-gathering=true] .pick-tableau-card-role { opacity: 1; }
+.pick-tableau[data-gathering=true] .pick-tableau-bed { opacity: 0; }
+/* 升空后淡出原本底部的空槽文字，消除孤悬在底部的“第1张 第2张 第3张” */
+.pick-tableau[data-gathering=true] .pick-tableau-label {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.pick-tableau-target:enabled { cursor: pointer; }
+.pick-tableau-target:enabled:is(:hover,:focus-visible) .pick-tableau-card { filter: brightness(1.18); }
+.pick-tableau-target:focus-visible { outline: 1px solid #e3c996; outline-offset: 4px; }
+
+.pick-tableau-label {
+  display: block;
+  margin-top: 2px;
+  font: 500 clamp(13px, 1.45vw, 17px)/1.45 'Songti SC', 'STSong', 'Noto Serif Thai', Georgia, serif;
+  color: #b9ac9e;
+  text-shadow: 0 1px 4px #080711;
+  overflow-wrap: anywhere;
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+.pick-tableau-slot[data-filled=true] .pick-tableau-label { color: #f4dfb5; }
+
+@keyframes tableau-settle {
+  from { opacity: .2; translate: 0 -14px; }
+  to { opacity: 1; translate: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .pick-tableau-card { animation: none; } }
+
+@keyframes slots-arrive {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gathering-field { animation: gathering-field-ignite 380ms ease-out both; }
+  .pick-tableau[data-gathering=true] .pick-tableau-bed { transition: opacity 280ms ease-out; }
+  .pick-tableau[data-gathering=true] .pick-tableau-card {
+    transition: transform 1050ms var(--flight-delay) cubic-bezier(.24,.72,.24,1),
+      box-shadow 620ms var(--flight-delay) ease-out, border-color 440ms ease-out;
+  }
+  .pick-tableau[data-gathering=true] .pick-tableau-seal,
+  .pick-tableau[data-gathering=true] .pick-tableau-card-role {
+    transition: opacity 380ms calc(320ms + var(--flight-delay)) ease-out;
+  }
+  .pick-layout[data-opening="true"] .pick-tableau {
+    animation: slots-arrive 520ms 260ms cubic-bezier(.2,.72,.28,1) backwards;
+  }
+}
+
+@keyframes gathering-field-ignite {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

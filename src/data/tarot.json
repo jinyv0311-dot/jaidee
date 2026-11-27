@@ -1,0 +1,707 @@
+{
+  "_comment": "真实牌库 78 张，来自 metabismuth/tarot-json (tarot-images.json, master)。keywords 故意留空——不编造牌义，AI 按牌名+位置解读。",
+  "cards": [
+    {
+      "id": "m00",
+      "name": "The Fool",
+      "name_short": "m00.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "0",
+      "keywords": []
+    },
+    {
+      "id": "m01",
+      "name": "The Magician",
+      "name_short": "m01.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "1",
+      "keywords": []
+    },
+    {
+      "id": "m02",
+      "name": "The High Priestess",
+      "name_short": "m02.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "2",
+      "keywords": []
+    },
+    {
+      "id": "m03",
+      "name": "The Empress",
+      "name_short": "m03.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "3",
+      "keywords": []
+    },
+    {
+      "id": "m04",
+      "name": "The Emperor",
+      "name_short": "m04.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "4",
+      "keywords": []
+    },
+    {
+      "id": "m05",
+      "name": "The Hierophant",
+      "name_short": "m05.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "5",
+      "keywords": []
+    },
+    {
+      "id": "m06",
+      "name": "The Lovers",
+      "name_short": "m06.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "6",
+      "keywords": []
+    },
+    {
+      "id": "m07",
+      "name": "The Chariot",
+      "name_short": "m07.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "7",
+      "keywords": []
+    },
+    {
+      "id": "m08",
+      "name": "Strength",
+      "name_short": "m08.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "8",
+      "keywords": []
+    },
+    {
+      "id": "m09",
+      "name": "The Hermit",
+      "name_short": "m09.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "9",
+      "keywords": []
+    },
+    {
+      "id": "m10",
+      "name": "Wheel of Fortune",
+      "name_short": "m10.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "10",
+      "keywords": []
+    },
+    {
+      "id": "m11",
+      "name": "Justice",
+      "name_short": "m11.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "11",
+      "keywords": []
+    },
+    {
+      "id": "m12",
+      "name": "The Hanged Man",
+      "name_short": "m12.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "12",
+      "keywords": []
+    },
+    {
+      "id": "m13",
+      "name": "Death",
+      "name_short": "m13.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "13",
+      "keywords": []
+    },
+    {
+      "id": "m14",
+      "name": "Temperance",
+      "name_short": "m14.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "14",
+      "keywords": []
+    },
+    {
+      "id": "m15",
+      "name": "The Devil",
+      "name_short": "m15.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "15",
+      "keywords": []
+    },
+    {
+      "id": "m16",
+      "name": "The Tower",
+      "name_short": "m16.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "16",
+      "keywords": []
+    },
+    {
+      "id": "m17",
+      "name": "The Star",
+      "name_short": "m17.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "17",
+      "keywords": []
+    },
+    {
+      "id": "m18",
+      "name": "The Moon",
+      "name_short": "m18.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "18",
+      "keywords": []
+    },
+    {
+      "id": "m19",
+      "name": "The Sun",
+      "name_short": "m19.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "19",
+      "keywords": []
+    },
+    {
+      "id": "m20",
+      "name": "Judgement",
+      "name_short": "m20.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "20",
+      "keywords": []
+    },
+    {
+      "id": "m21",
+      "name": "The World",
+      "name_short": "m21.jpg",
+      "arcana": "Major Arcana",
+      "suit": null,
+      "number": "21",
+      "keywords": []
+    },
+    {
+      "id": "c01",
+      "name": "Ace of Cups",
+      "name_short": "c01.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Cups",
+      "number": "1",
+      "keywords": []
+    },
+    {
+      "id": "c02",
+      "name": "Two of Cups",
+      "name_short": "c02.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Cups",
+      "number": "2",
+      "keywords": []
+    },
+    {
+      "id": "c03",
+      "name": "Three of Cups",
+      "name_short": "c03.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Cups",
+      "number": "3",
+      "keywords": []
+    },
+    {
+      "id": "c04",
+      "name": "Four of Cups",
+      "name_short": "c04.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Cups",
+      "number": "4",
+      "keywords": []
+    },
+    {
+      "id": "c05",
+      "name": "Five of Cups",
+      "name_short": "c05.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Cups",
+      "number": "5",
+      "keywords": []
+    },
+    {
+      "id": "c06",
+      "name": "Six of Cups",
+      "name_short": "c06.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Cups",
+      "number": "6",
+      "keywords": []
+    },
+    {
+      "id": "c07",
+      "name": "Seven of Cups",
+      "name_short": "c07.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Cups",
+      "number": "7",
+      "keywords": []
+    },
+    {
+      "id": "c08",
+      "name": "Eight of Cups",
+      "name_short": "c08.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Cups",
+      "number": "8",
+      "keywords": []
+    },
+    {
+      "id": "c09",
+      "name": "Nine of Cups",
+      "name_short": "c09.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Cups",
+      "number": "9",
+      "keywords": []
+    },
+    {
+      "id": "c10",
+      "name": "Ten of Cups",
+      "name_short": "c10.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Cups",
+      "number": "10",
+      "keywords": []
+    },
+    {
+      "id": "c11",
+      "name": "Page of Cups",
+      "name_short": "c11.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Cups",
+      "number": "11",
+      "keywords": []
+    },
+    {
+      "id": "c12",
+      "name": "Knight of Cups",
+      "name_short": "c12.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Cups",
+      "number": "12",
+      "keywords": []
+    },
+    {
+      "id": "c13",
+      "name": "Queen of Cups",
+      "name_short": "c13.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Cups",
+      "number": "13",
+      "keywords": []
+    },
+    {
+      "id": "c14",
+      "name": "King of Cups",
+      "name_short": "c14.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Cups",
+      "number": "14",
+      "keywords": []
+    },
+    {
+      "id": "s01",
+      "name": "Ace of Swords",
+      "name_short": "s01.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Swords",
+      "number": "1",
+      "keywords": []
+    },
+    {
+      "id": "s02",
+      "name": "Two of Swords",
+      "name_short": "s02.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Swords",
+      "number": "2",
+      "keywords": []
+    },
+    {
+      "id": "s03",
+      "name": "Three of Swords",
+      "name_short": "s03.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Swords",
+      "number": "3",
+      "keywords": []
+    },
+    {
+      "id": "s04",
+      "name": "Four of Swords",
+      "name_short": "s04.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Swords",
+      "number": "4",
+      "keywords": []
+    },
+    {
+      "id": "s05",
+      "name": "Five of Swords",
+      "name_short": "s05.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Swords",
+      "number": "5",
+      "keywords": []
+    },
+    {
+      "id": "s06",
+      "name": "Six of Swords",
+      "name_short": "s06.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Swords",
+      "number": "6",
+      "keywords": []
+    },
+    {
+      "id": "s07",
+      "name": "Seven of Swords",
+      "name_short": "s07.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Swords",
+      "number": "7",
+      "keywords": []
+    },
+    {
+      "id": "s08",
+      "name": "Eight of Swords",
+      "name_short": "s08.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Swords",
+      "number": "8",
+      "keywords": []
+    },
+    {
+      "id": "s09",
+      "name": "Nine of Swords",
+      "name_short": "s09.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Swords",
+      "number": "9",
+      "keywords": []
+    },
+    {
+      "id": "s10",
+      "name": "Ten of Swords",
+      "name_short": "s10.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Swords",
+      "number": "10",
+      "keywords": []
+    },
+    {
+      "id": "s11",
+      "name": "Page of Swords",
+      "name_short": "s11.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Swords",
+      "number": "11",
+      "keywords": []
+    },
+    {
+      "id": "s12",
+      "name": "Knight of Swords",
+      "name_short": "s12.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Swords",
+      "number": "12",
+      "keywords": []
+    },
+    {
+      "id": "s13",
+      "name": "Queen of Swords",
+      "name_short": "s13.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Swords",
+      "number": "13",
+      "keywords": []
+    },
+    {
+      "id": "s14",
+      "name": "King of Swords",
+      "name_short": "s14.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Swords",
+      "number": "14",
+      "keywords": []
+    },
+    {
+      "id": "w01",
+      "name": "Ace of Wands",
+      "name_short": "w01.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Wands",
+      "number": "1",
+      "keywords": []
+    },
+    {
+      "id": "w02",
+      "name": "Two of Wands",
+      "name_short": "w02.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Wands",
+      "number": "2",
+      "keywords": []
+    },
+    {
+      "id": "w03",
+      "name": "Three of Wands",
+      "name_short": "w03.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Wands",
+      "number": "3",
+      "keywords": []
+    },
+    {
+      "id": "w04",
+      "name": "Four of Wands",
+      "name_short": "w04.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Wands",
+      "number": "4",
+      "keywords": []
+    },
+    {
+      "id": "w05",
+      "name": "Five of Wands",
+      "name_short": "w05.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Wands",
+      "number": "5",
+      "keywords": []
+    },
+    {
+      "id": "w06",
+      "name": "Six of Wands",
+      "name_short": "w06.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Wands",
+      "number": "6",
+      "keywords": []
+    },
+    {
+      "id": "w07",
+      "name": "Seven of Wands",
+      "name_short": "w07.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Wands",
+      "number": "7",
+      "keywords": []
+    },
+    {
+      "id": "w08",
+      "name": "Eight of Wands",
+      "name_short": "w08.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Wands",
+      "number": "8",
+      "keywords": []
+    },
+    {
+      "id": "w09",
+      "name": "Nine of Wands",
+      "name_short": "w09.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Wands",
+      "number": "9",
+      "keywords": []
+    },
+    {
+      "id": "w10",
+      "name": "Ten of Wands",
+      "name_short": "w10.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Wands",
+      "number": "10",
+      "keywords": []
+    },
+    {
+      "id": "w11",
+      "name": "Page of Wands",
+      "name_short": "w11.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Wands",
+      "number": "11",
+      "keywords": []
+    },
+    {
+      "id": "w12",
+      "name": "Knight of Wands",
+      "name_short": "w12.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Wands",
+      "number": "12",
+      "keywords": []
+    },
+    {
+      "id": "w13",
+      "name": "Queen of Wands",
+      "name_short": "w13.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Wands",
+      "number": "13",
+      "keywords": []
+    },
+    {
+      "id": "w14",
+      "name": "King of Wands",
+      "name_short": "w14.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Wands",
+      "number": "14",
+      "keywords": []
+    },
+    {
+      "id": "p01",
+      "name": "Ace of Pentacles",
+      "name_short": "p01.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Pentacles",
+      "number": "1",
+      "keywords": []
+    },
+    {
+      "id": "p02",
+      "name": "Two of Pentacles",
+      "name_short": "p02.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Pentacles",
+      "number": "2",
+      "keywords": []
+    },
+    {
+      "id": "p03",
+      "name": "Three of Pentacles",
+      "name_short": "p03.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Pentacles",
+      "number": "3",
+      "keywords": []
+    },
+    {
+      "id": "p04",
+      "name": "Four of Pentacles",
+      "name_short": "p04.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Pentacles",
+      "number": "4",
+      "keywords": []
+    },
+    {
+      "id": "p05",
+      "name": "Five of Pentacles",
+      "name_short": "p05.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Pentacles",
+      "number": "5",
+      "keywords": []
+    },
+    {
+      "id": "p06",
+      "name": "Six of Pentacles",
+      "name_short": "p06.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Pentacles",
+      "number": "6",
+      "keywords": []
+    },
+    {
+      "id": "p07",
+      "name": "Seven of Pentacles",
+      "name_short": "p07.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Pentacles",
+      "number": "7",
+      "keywords": []
+    },
+    {
+      "id": "p08",
+      "name": "Eight of Pentacles",
+      "name_short": "p08.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Pentacles",
+      "number": "8",
+      "keywords": []
+    },
+    {
+      "id": "p09",
+      "name": "Nine of Pentacles",
+      "name_short": "p09.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Pentacles",
+      "number": "9",
+      "keywords": []
+    },
+    {
+      "id": "p10",
+      "name": "Ten of Pentacles",
+      "name_short": "p10.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Pentacles",
+      "number": "10",
+      "keywords": []
+    },
+    {
+      "id": "p11",
+      "name": "Page of Pentacles",
+      "name_short": "p11.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Pentacles",
+      "number": "11",
+      "keywords": []
+    },
+    {
+      "id": "p12",
+      "name": "Knight of Pentacles",
+      "name_short": "p12.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Pentacles",
+      "number": "12",
+      "keywords": []
+    },
+    {
+      "id": "p13",
+      "name": "Queen of Pentacles",
+      "name_short": "p13.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Pentacles",
+      "number": "13",
+      "keywords": []
+    },
+    {
+      "id": "p14",
+      "name": "King of Pentacles",
+      "name_short": "p14.jpg",
+      "arcana": "Minor Arcana",
+      "suit": "Pentacles",
+      "number": "14",
+      "keywords": []
+    }
+  ]
+}

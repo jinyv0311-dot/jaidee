@@ -1,0 +1,46 @@
+.app-shell[data-step="home"] {
+  --home-column: min(100%, clamp(560px, 52vw, 656px));
+  --home-gold: #dec8a5;
+  --home-ink: #f1ebe5;
+  --home-quiet: #b2aab8;
+  padding-top: clamp(14px, 3svh, 28px);
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.app-shell[data-step="home"] > .nav {
+  width: var(--home-column); min-height: 44px; margin: 0 auto; padding: 4px 9px 4px 17px;
+  color: var(--home-ink); background: #111117;
+  border: 1px solid rgb(222 213 201 / 12%);
+  box-shadow: inset 0 1px #faf3e907, 0 5px 18px #03030738;
+}
+[data-step="home"] > .nav > div { gap: 10px; }
+[data-step="home"] > .nav .brand-mark { color: var(--home-gold); font: 600 16px/1.3 Georgia, serif; letter-spacing: .035em; }
+[data-step="home"] .nav .nav-item { color: var(--home-quiet) !important; font-size: 12px; }
+[data-step="home"] .nav .nav-item[aria-pressed="true"] {
+  color: var(--home-ink) !important; background: color-mix(in srgb, var(--home-gold) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--home-gold) 21%, transparent);
+}
+.home-nav-daily { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 2px 6px; color: var(--home-quiet); font: 400 12px/1.4 var(--font-sans); }
+.home-nav-daily:hover { color: var(--home-gold); }
+@media (prefers-reduced-motion: no-preference) {
+  .home-nav-daily svg { transition: transform .55s ease; }
+  .home-nav-daily:is(:hover,:focus-visible) svg { transform: rotate(45deg); }
+}
+.app-shell[data-step="home"] > section {
+  justify-content: center;
+  padding-block: clamp(28px, 6svh, 70px) clamp(64px, 15svh, 168px);
+}
+[data-step="home"] .home-panel { width: var(--home-column); min-width: 0; }
+[data-step="home"] .home-panel h1 {
+  color: var(--home-ink); font: 500 clamp(23px, 2.3vw, 31px)/1.5 'Songti SC','STSong','Noto Serif Thai','Thonburi',Georgia,serif;
+  letter-spacing: .025em; text-wrap: balance;
+}
+[data-theme="light"] .app-shell[data-step="home"] {
+  --home-gold: #775635; --home-ink: #322b36; --home-quiet: #645b6b;
+}
+[data-theme="light"] .app-shell[data-step="home"] > .nav { background: #f6f3f2; border-color: #4a39441c; box-shadow: 0 4px 16px #3b2f3f0f; }
+@media (max-width: 600px) {
+  .app-shell[data-step="home"] { padding-inline: clamp(12px, 4.4vw, 24px); }
+  [data-step="home"] > .nav > div { gap: 3px; }
+  [data-step="home"] .home-panel h1 { font-size: clamp(21px, 5.5vw, 26px); }
+}
+@media (max-width: 374px) { .home-nav-daily span { display: none; } }

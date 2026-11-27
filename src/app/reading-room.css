@@ -1,0 +1,79 @@
+/* The conversational reading shares the draw sky but has its own reading width.
+   Home, the daily card, and the selection carousel keep their original layout. */
+.app-shell.reading-room {
+  --room-ink: #f6eee3;
+  --room-muted: #c2b6bf;
+  --room-gold: #eed2a0;
+  --room-glass: rgb(26 23 37 / 86%);
+  --room-line: rgb(222 193 151 / 48%);
+  --room-hairline: rgb(225 204 180 / 18%);
+  --room-top: clamp(10px, 1.6svh, 19px);
+  --room-nav-height: clamp(42px, 6svh, 52px);
+  --room-gap: clamp(18px, 4.7svh, 38px);
+  --room-bottom: clamp(32px, 8.4svh, 64px);
+  --dialog-height: clamp(290px, calc(100dvh - var(--room-top) - var(--room-nav-height) - var(--room-gap) - var(--room-bottom)), 870px);
+  width: min(1200px, calc(100% - 2 * clamp(20px, calc(15.625vw - 96px), 76px)));
+  max-width: none;
+  padding: var(--room-top) 0 max(var(--room-bottom), env(safe-area-inset-bottom));
+  color: var(--room-ink);
+}
+.reading-room > .nav {
+  flex: none;
+  min-height: var(--room-nav-height);
+  margin: 0 0 var(--room-gap);
+  padding: 4px 10px 4px 16px;
+  color: var(--room-ink);
+  border-color: var(--room-hairline);
+  background: linear-gradient(104deg, rgb(54 43 46 / 85%), rgb(23 21 34 / 91%) 43%);
+  box-shadow: 0 4px 18px #08071039, inset 0 1px #ffffff09;
+}
+.reading-room .brand-mark {
+  font: 500 18px/1.25 Georgia, 'Songti SC', serif;
+  color: var(--room-gold);
+  letter-spacing: .015em;
+}
+.reading-room .nav-item { font-size: 13px; }
+.reading-room .nav-item[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--room-gold) 15%, transparent);
+  box-shadow: inset 0 0 0 1px var(--room-hairline);
+}
+.reading-room > section { min-width: 0; }
+.reading-room .spread-result.is-conversation {
+  display: grid;
+  grid-template-columns: minmax(0, .742fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(16px, 2.34vw, 32px);
+}
+.reading-room .spread-result.is-conversation .reading-visual {
+  position: sticky;
+  top: var(--room-top);
+}
+.reading-room .spread-result.is-conversation > * { min-width: 0; }
+.draw-sky[data-sky="reading"] .draw-sky-orbits { width: min(83vw, 158svh); opacity: .78; }
+.draw-sky[data-sky="reading"] .draw-sky-dial { opacity: .22; }
+.draw-sky[data-sky="reading"] .draw-sky-nebula { transform: scale(1.09); }
+
+[data-theme="light"] .app-shell.reading-room {
+  --room-ink: #302638;
+  --room-muted: #63566b;
+  --room-gold: #794f26;
+  --room-glass: rgb(254 248 240 / 88%);
+  --room-line: rgb(119 81 48 / 44%);
+  --room-hairline: rgb(100 71 77 / 22%);
+}
+[data-theme="light"] .reading-room > .nav { background: rgb(255 250 242 / 87%); }
+[data-theme="light"] .draw-sky[data-sky="reading"] {
+  background: #f8f4ee;
+}
+[data-theme="light"] .draw-sky[data-sky="reading"] .draw-sky-orbits { filter: brightness(.6); opacity: .46; }
+
+@media (max-width: 760px) {
+  .app-shell.reading-room {
+    width: min(580px, calc(100% - 28px));
+    --room-gap: 16px;
+    --room-bottom: 22px;
+    --dialog-height: clamp(430px, 77dvh, 660px);
+  }
+  .reading-room .spread-result.is-conversation { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .reading-room .spread-result.is-conversation .reading-visual { position: static; }
+}

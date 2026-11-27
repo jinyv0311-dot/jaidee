@@ -1,0 +1,378 @@
+/* The conversation spread is a single glass reading table. Daily cards keep
+   their existing solo presentation. */
+.spread-result.is-conversation > .reading-visual {
+  --card-position-color: var(--room-muted);
+  --card-caption-color: var(--room-gold);
+  --result-art-width: 100%;
+  --result-art-height: auto;
+  --result-mat: #302a25;
+  --result-frame: rgb(219 186 139 / 68%);
+  --reading-serif: "Noto Serif SC", "Songti SC", "Noto Serif Thai", Georgia, serif;
+  min-width: 0;
+  padding: clamp(17px, 2vw, 25px) clamp(14px, 2.15vw, 28px) clamp(17px, 2vw, 24px);
+  border: 1px solid var(--room-hairline);
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 0% 0%, #d8b38642, transparent 58%),
+    color-mix(in srgb, var(--room-glass) 84%, transparent);
+  box-shadow: inset 0 1px #f7e4c609, 0 8px 26px #08061019;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  text-align: center;
+}
+.spread-result.is-conversation .topic-context { width: 100%; margin: 0; }
+.spread-result.is-conversation .topic-context > span {
+  margin-bottom: 8px;
+  font: 500 clamp(12px, 1.35vw, 15px)/1.55 var(--reading-serif);
+  color: var(--room-gold);
+}
+.spread-result.is-conversation .reading-question {
+  margin: 0;
+  font: 500 clamp(21px, 2.2vw, 29px)/1.43 var(--reading-serif);
+  color: var(--room-ink);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.spread-result.is-conversation .topic-context details { color: var(--room-muted); overflow-wrap: anywhere; }
+.spread-result.is-conversation .topic-context summary { color: var(--room-gold); }
+.spread-result.is-conversation .topic-context summary:focus-visible { outline: 2px solid var(--room-gold); outline-offset: 3px; }
+.spread-result.is-conversation .topic-context ol {
+  margin: 8px 0 0;
+  padding: 7px 10px 7px 25px;
+  background: transparent;
+  border-color: var(--room-line);
+  list-style-type: decimal;
+}
+.reading-constellation-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68%;
+  margin: 8px auto 10px;
+  color: var(--room-gold);
+}
+.reading-constellation-rule::before,
+.reading-constellation-rule::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(to right, transparent, currentColor);
+  opacity: .7;
+}
+.reading-constellation-rule::after { transform: scaleX(-1); }
+.reading-constellation-rule i {
+  width: 9px;
+  height: 13px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 58% 42%, 85% 25%, 65% 47%, 100% 50%, 63% 55%, 79% 78%, 55% 62%, 50% 100%, 44% 59%, 18% 80%, 37% 54%, 0 50%, 39% 46%, 20% 24%, 44% 42%);
+}
+.spread-result.is-conversation .reading-visual > h2 {
+  margin: 0 0 14px;
+  font: 500 clamp(13px, 1.4vw, 16px)/1.5 var(--reading-serif);
+  color: var(--room-ink);
+}
+.spread-result.is-conversation .reading-visual .spread-result-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  align-content: start;
+  gap: 0 clamp(8px, 1.75vw, 20px);
+  min-height: 0;
+  padding: 0;
+  width: min(100%, 394px);
+  margin: 0 auto;
+}
+.spread-result.is-conversation .spread-result-cards > .result-card {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  width: 100%;
+  min-width: 0;
+}
+.spread-result.is-conversation .result-card-position {
+  align-self: end;
+  margin: 0 0 6px;
+  font: 500 clamp(12px, 1.3vw, 14px)/1.45 var(--reading-serif);
+  overflow-wrap: anywhere;
+}
+.spread-result.is-conversation .result-card .flip-scene {
+  aspect-ratio: 7 / 12;
+  max-width: 124px;
+  margin: auto;
+}
+.spread-result.is-conversation .result-card .flip-face {
+  border: 1px solid var(--result-frame);
+  border-radius: 8px;
+  box-shadow: 0 0 20px rgb(230 199 146 / 14%), 0 3px 8px #08061170;
+}
+.spread-result.is-conversation .result-card .flip-face.front img { filter: brightness(.94) sepia(.12) saturate(.92) contrast(.99); }
+.spread-result.is-conversation .result-card .flip-face.back {
+  background: #15131b url('/card-backs/moon-orbit.svg') center / 100% 100% no-repeat;
+  cursor: default;
+}
+.spread-result.is-conversation .result-card .flip-face.back:hover { transform: none; }
+.spread-result.is-conversation .result-card-caption {
+  display: block;
+  margin-top: 7px;
+  font: 500 clamp(11px, 1.16vw, 13px)/1.5 var(--reading-serif);
+  overflow-wrap: anywhere;
+}
+.spread-result.is-conversation .spread-result-cards .bg-tint { width: 105%; height: 100%; }
+.spread-result.is-conversation .spread-result-cards .bg-tint.on { opacity: .19; }
+
+/* ============ 今日运势单张（Daily Sanctuary 精致祭坛布局）============ */
+.app-shell.daily-room {
+  --daily-ink: #f6eee3;
+  --daily-muted: #c2b6bf;
+  --daily-gold: #eed2a0;
+  --daily-glass: rgb(25 22 36 / 84%);
+  --daily-line: rgb(222 193 151 / 42%);
+  --daily-hairline: rgb(225 204 180 / 16%);
+  --reading-serif: "Noto Serif SC", "Songti SC", "STSong", "Noto Serif Thai", Georgia, serif;
+  padding-top: clamp(14px, 2.5svh, 24px);
+  padding-bottom: max(36px, env(safe-area-inset-bottom));
+}
+.app-shell.daily-room > .nav {
+  position: sticky;
+  top: 10px;
+  z-index: 20;
+  width: min(100%, 620px);
+  min-height: 42px;
+  margin: 0 auto clamp(12px, 2svh, 20px);
+  padding: 4px 10px 4px 16px;
+  color: var(--daily-ink);
+  border-color: var(--daily-hairline);
+  background: linear-gradient(104deg, rgb(54 43 46 / 88%), rgb(23 21 34 / 92%) 43%);
+  box-shadow: 0 4px 18px #08071039, inset 0 1px #ffffff09;
+}
+.daily-room .brand-mark {
+  font: 500 17px/1.25 Georgia, "Songti SC", serif;
+  color: var(--daily-gold);
+}
+[data-theme="light"] .app-shell.daily-room {
+  --daily-ink: #302638;
+  --daily-muted: #63566b;
+  --daily-gold: #794f26;
+  --daily-glass: rgb(254 249 242 / 88%);
+  --daily-line: rgb(119 81 48 / 38%);
+  --daily-hairline: rgb(100 71 77 / 18%);
+}
+[data-theme="light"] .app-shell.daily-room > .nav {
+  background: rgb(255 250 242 / 88%);
+}
+
+.spread-result.is-daily {
+  max-width: 620px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.spread-result.is-daily > .reading-visual {
+  --card-caption-color: var(--daily-gold);
+  --result-mat: #29232c;
+  --result-frame: rgb(228 196 146 / 72%);
+  width: 100%;
+  background: transparent;
+  padding: 4px 0 2px;
+  border-radius: 0;
+  text-align: center;
+}
+
+.daily-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.daily-kicker {
+  font: 500 11px/1.4 Georgia, serif;
+  letter-spacing: 0.18em;
+  color: var(--daily-gold);
+  opacity: 0.86;
+}
+.daily-title {
+  margin: 4px 0 2px;
+  font: 500 clamp(22px, 2.4vw, 27px)/1.35 var(--reading-serif);
+  color: var(--daily-ink);
+  letter-spacing: 0.04em;
+}
+.daily-lucky-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 2px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--daily-hairline);
+  background: color-mix(in srgb, var(--daily-glass) 62%, transparent);
+  color: var(--daily-muted);
+  font-size: 11.5px;
+}
+.daily-lucky-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 6px currentColor;
+  flex: none;
+}
+.spread-result.is-daily .reading-constellation-rule {
+  width: min(200px, 52%);
+  margin: 6px auto 0;
+  color: var(--daily-gold);
+}
+.spread-result.is-daily .spread-result-cards {
+  padding-top: 8px;
+}
+.spread-result.is-daily .result-card .flip-face {
+  border-radius: 14px;
+  box-shadow:
+    0 18px 44px rgba(6, 4, 12, 0.52),
+    0 0 28px rgba(224, 168, 106, 0.16);
+}
+.spread-result.is-daily .result-card-caption {
+  margin-top: 12px;
+  font: 500 15px/1.45 var(--reading-serif);
+  letter-spacing: 0.06em;
+}
+.spread-result.is-daily .bg-tint {
+  width: min(440px, 90vw);
+  height: 360px;
+}
+.spread-result.is-daily .bg-tint.on {
+  opacity: 0.38;
+}
+
+.daily-response-wrap {
+  margin-top: 0;
+}
+.daily-reading-card {
+  position: relative;
+  border-radius: 18px;
+  padding: clamp(22px, 3.2vw, 30px) clamp(22px, 3.8vw, 34px);
+  border: 1px solid var(--daily-line);
+  border-top-color: color-mix(in srgb, var(--daily-gold) 74%, transparent);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(224, 168, 106, 0.09), transparent 58%),
+    var(--daily-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 18px 48px rgba(8, 6, 18, 0.32), inset 0 1px rgba(255, 245, 228, 0.08);
+}
+.daily-reading-paragraph {
+  font-size: 16px;
+  line-height: 1.92;
+  color: var(--daily-ink);
+}
+.daily-reading-paragraph strong {
+  color: var(--daily-gold);
+  font-weight: 600;
+}
+.spread-result.is-daily .btn {
+  border-radius: 999px;
+  font-size: 14px;
+  padding: 9px 18px;
+  min-height: 38px;
+}
+.spread-result.is-daily .btn-ghost {
+  border-color: var(--daily-line);
+  color: var(--daily-ink);
+  background: color-mix(in srgb, var(--daily-glass) 58%, transparent);
+}
+.spread-result.is-daily .btn-ghost:hover {
+  border-color: var(--daily-gold);
+  color: var(--daily-gold);
+}
+.spread-result.is-daily .btn-primary {
+  color: #231b1f;
+  background: linear-gradient(112deg, #efd7ad, #d8b27c 88%);
+  border-color: #eed4a7;
+}
+
+/* ============ 3D 金箔微倾物理高光 & 牌面灵境端详弹窗 ============ */
+.flip-scene.is-interactive {
+  cursor: pointer;
+}
+.flip-scene.is-interactive:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+.flip-scene.is-interactive .flip-inner.flipped {
+  transform: rotateY(calc(180deg + var(--tilt-y, 0deg))) rotateX(var(--tilt-x, 0deg));
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card-foil-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--glare-alpha, 0);
+  background:
+    radial-gradient(
+      circle at var(--glare-x, 50%) var(--glare-y, 30%),
+      rgba(255, 245, 214, 0.36) 0%,
+      rgba(232, 190, 122, 0.14) 32%,
+      transparent 66%
+    ),
+    linear-gradient(
+      125deg,
+      transparent 20%,
+      rgba(255, 238, 196, 0.14) 48%,
+      transparent 76%
+    );
+  mix-blend-mode: soft-light;
+  transition: opacity 220ms ease;
+}
+
+.card-inspector-modal {
+  background: color-mix(in srgb, var(--color-surface) 95%, #151220);
+  border: 1px solid rgba(224, 168, 106, 0.38);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.62), inset 0 1px rgba(255, 245, 225, 0.08);
+}
+[data-theme="light"] .card-inspector-modal {
+  background: rgba(252, 248, 242, 0.97);
+  border-color: rgba(168, 122, 66, 0.36);
+  box-shadow: 0 24px 70px rgba(56, 42, 30, 0.24), inset 0 1px #fff;
+}
+.card-inspector-art {
+  background: #241f2d;
+  border: 1.5px solid rgba(232, 198, 146, 0.78);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.48), 0 0 28px rgba(224, 168, 106, 0.18);
+  transform: perspective(900px) rotateX(var(--inspect-rx, 0deg)) rotateY(var(--inspect-ry, 0deg));
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card-inspector-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 32%, transparent);
+}
+.card-inspector-pill.subtle {
+  color: var(--color-text-muted);
+  background: color-mix(in srgb, var(--color-surface-raised) 80%, transparent);
+  border-color: var(--color-border);
+}
+.card-inspector-block {
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface-raised) 52%, transparent);
+  border: 1px solid var(--color-border);
+  opacity: 0.78;
+}
+.card-inspector-block.is-active {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--color-accent) 48%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface-raised));
+}
+.card-inspector-mirror {
+  padding: 11px 14px;
+  border-radius: 12px;
+  border-left: 2px solid var(--color-accent);
+  background: color-mix(in srgb, var(--color-bg) 38%, transparent);
+}

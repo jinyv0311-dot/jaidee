@@ -1,0 +1,98 @@
+/* The atmospheric veil stays mounted through home → draw. As it recedes,
+   the deck sky underneath is already in place (including its nebula). */
+.home-sky-atmosphere, .home-sky-lights, .home-sky-orbits {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.home-sky-atmosphere {
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  background: #080710 url('/sanctuary-dark.webp') center / cover no-repeat;
+}
+.draw-sky[data-sky="home"] .home-sky-atmosphere { opacity: 1; visibility: visible; }
+.draw-sky[data-sky="home"] :is(.draw-sky-stars, .draw-sky-orbits, .draw-sky-dial, .draw-sky-cosmos, .draw-sky-aurora) { opacity: 0; }
+/* Leave the clean obsidian field free of the grain used for the deck scene. */
+.draw-sky[data-sky="home"]::after { opacity: 0; }
+
+.home-sky-champagne, .home-sky-violet { position: absolute; inset: -3%; }
+.home-sky-champagne {
+  transform-origin: 0% 14%;
+  opacity: .94;
+  background: radial-gradient(ellipse 44% 65% at -8% 14%, rgb(142 87 40 / .21),
+    rgb(106 62 31 / .09) 37%, transparent 81%);
+}
+.home-sky-violet {
+  transform-origin: 93% 93%;
+  opacity: .85;
+  background: radial-gradient(ellipse 62% 78% at 103% 104%, rgb(75 62 125 / .25),
+    rgb(38 34 79 / .15) 43%, transparent 85%);
+}
+.home-sky-dial {
+  position: absolute;
+  width: clamp(236px, 44vw, 650px);
+  height: auto;
+  color: #ebd4ae;
+  opacity: .052;
+}
+.home-sky-engraving :is(circle, path) { vector-effect: non-scaling-stroke; }
+.home-sky-dial-nw { top: -3%; left: 0; transform: translate(-50%, -50%); }
+.home-sky-dial-ne { top: -1%; right: -1%; transform: translate(50%, -50%); }
+.home-sky-dial-sw { bottom: -1%; left: .5%; transform: translate(-50%, 50%); }
+.home-sky-dial-se { bottom: -5%; right: -4%; transform: translate(50%, 50%); }
+.home-sky-mote {
+  position: absolute;
+  width: 1px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #d6c9b7;
+  opacity: .28;
+}
+[data-theme="light"] .home-sky-atmosphere {
+  background: #f8f4ee url('/sanctuary-light.webp') center / cover no-repeat;
+}
+[data-theme="light"] .home-sky-champagne {
+  background: radial-gradient(ellipse 44% 65% at -8% 14%, #cd9f6540, transparent 81%);
+}
+[data-theme="light"] .home-sky-violet {
+  opacity: .46;
+  background: radial-gradient(ellipse 62% 78% at 103% 104%, #958caa39, transparent 85%);
+}
+[data-theme="light"] .home-sky-dial { color: #654e36; }
+[data-theme="light"] .home-sky-mote { background: #9a7654; }
+
+@media (max-width: 680px) {
+  .home-sky-dial { width: clamp(180px, 54vw, 310px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-sky-atmosphere { transition: opacity .8s ease, visibility 0s linear .8s; }
+  .draw-sky[data-sky="home"] .home-sky-atmosphere { transition-delay: 0s; }
+  .draw-sky :is(.draw-sky-stars, .draw-sky-orbits, .draw-sky-cosmos, .draw-sky-aurora) { transition: opacity .8s ease; }
+  .home-sky-champagne { animation: home-warm-breath 14s ease-in-out infinite; }
+  .home-sky-violet { animation: home-mist-breath 16s -6s ease-in-out infinite; }
+  .home-sky-engraving { transform-origin: center; transform-box: view-box; animation: home-dial-turn 80s linear infinite; }
+  .home-sky-dial-ne .home-sky-engraving, .home-sky-dial-sw .home-sky-engraving { animation-direction: reverse; }
+  .home-sky-mote { animation: home-dust-drift 9s ease-in-out infinite; }
+  .draw-sky:not([data-sky="home"]) :is(.home-sky-champagne, .home-sky-violet, .home-sky-engraving, .home-sky-mote) {
+    animation-play-state: paused;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .home-sky-lights, .home-sky-orbits { transition: transform 450ms ease-out; }
+  .home-sky-lights { transform: translate3d(var(--sky-px, 0px), var(--sky-py, 0px), 0); }
+  .home-sky-orbits { transform: translate3d(calc(0px - var(--sky-px, 0px)), calc(0px - var(--sky-py, 0px)), 0); }
+}
+@keyframes home-warm-breath {
+  0%, 100% { opacity: .90; scale: 1; }
+  50% { opacity: 1; scale: 1.045; }
+}
+@keyframes home-mist-breath {
+  0%, 100% { opacity: .67; scale: 1; }
+  50% { opacity: .95; scale: 1.055; }
+}
+@keyframes home-dial-turn { to { transform: rotate(1turn); } }
+@keyframes home-dust-drift {
+  0%, 100% { opacity: .17; transform: translate(0, 0); }
+  50% { opacity: .37; transform: translate(2px, -4px); }
+}

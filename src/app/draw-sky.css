@@ -1,0 +1,116 @@
+.draw-sky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  isolation: isolate;
+  /* 纯净深邃黑曜夜空基底，告别左上角浑浊土黄光斑 */
+  background:
+    radial-gradient(ellipse 68% 62% at 50% 46%, #181428 0%, #100d1c 48%, #08070f 100%);
+}
+
+/* 专属绘制的圣殿夜空与水彩宣纸艺术底图（零旧素材，仅 ~14KB） */
+.draw-sky-cosmos {
+  position: absolute;
+  inset: -2%;
+  background: url('/sanctuary-dark.webp') center / cover no-repeat;
+  opacity: 0.96;
+}
+
+/* 柔和呼吸星雾：中央圣坛暖琥珀微光 + 远景暮紫冷雾，自然晕染无硬边 */
+.draw-sky-aurora {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% var(--deck-centre-y, 52%), rgba(226, 178, 114, 0.13) 0%, rgba(188, 136, 86, 0.05) 26%, transparent 56%),
+    radial-gradient(ellipse 58% 48% at 14% 12%, rgba(126, 98, 168, 0.13) 0%, transparent 72%),
+    radial-gradient(ellipse 62% 52% at 88% 88%, rgba(96, 82, 156, 0.16) 0%, transparent 74%);
+}
+
+.draw-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: .032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23f)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+  background-size: 160px;
+}
+
+.draw-sky-stars,
+.draw-sky-orbits,
+.draw-sky-dial {
+  position: absolute;
+  display: block;
+}
+.draw-sky-stars { inset: 0; width: 100%; height: 100%; }
+
+.draw-sky-orbits {
+  top: var(--draw-orbit-y, 52.5%);
+  left: var(--draw-orbit-x, 50%);
+  transform: translate(-50%, -50%);
+  width: min(66vw, 118svh);
+  height: auto;
+}
+
+.draw-sky-dial {
+  width: clamp(220px, 34vw, 540px);
+  height: auto;
+  color: #e6cca3;
+  opacity: 0.085;
+}
+.draw-sky-dial-nw { left: -1%; top: -2%; transform: translate(-46%, -46%); }
+.draw-sky-dial-se { right: -2%; bottom: -3%; transform: translate(46%, 46%); }
+
+.draw-orbit-index { display: none; transform-origin: center; transform-box: view-box; }
+.draw-sky:has(+ .app-shell .draw-intro) .draw-sky-orbits { top: var(--deck-centre-y, 52.5%); }
+.draw-sky:has(+ .app-shell .draw-intro) .draw-orbit-index { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .draw-sky:has(+ .app-shell .draw-intro) .draw-orbit-index {
+    animation: draw-index-orbit 68s linear infinite;
+  }
+  .draw-sky:has(+ .app-shell .draw-intro) .draw-orbit-index:nth-of-type(even) {
+    animation-duration: 92s;
+    animation-direction: reverse;
+  }
+  .draw-star-twinkle {
+    animation: draw-star-pulse 4.8s ease-in-out infinite alternate;
+  }
+  .draw-sky-aurora {
+    animation: draw-aurora-breath 12s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes draw-index-orbit { to { transform: rotate(1turn); } }
+@keyframes draw-star-pulse {
+  0% { opacity: 0.16; }
+  100% { opacity: 0.86; }
+}
+@keyframes draw-aurora-breath {
+  0% { opacity: 0.86; }
+  100% { opacity: 1; }
+}
+
+@media (max-width: 680px) {
+  .draw-sky-orbits { width: min(136vw, 94svh); }
+  .draw-sky-dial { width: clamp(180px, 48vw, 300px); opacity: 0.065; }
+}
+
+/* 浅色模式过渡：专属水彩宣纸底图 + 香槟金星轨，清透温润 */
+[data-theme="light"] .draw-sky {
+  background: #f8f4ee;
+}
+[data-theme="light"] .draw-sky-cosmos {
+  background-image: url('/sanctuary-light.webp');
+  opacity: 1;
+}
+[data-theme="light"] .draw-sky-aurora {
+  background:
+    radial-gradient(circle at 50% var(--deck-centre-y, 52%), rgba(218, 166, 98, 0.18) 0%, transparent 54%),
+    radial-gradient(ellipse 55% 46% at 12% 10%, rgba(214, 174, 122, 0.16) 0%, transparent 70%),
+    radial-gradient(ellipse 58% 50% at 88% 88%, rgba(168, 148, 196, 0.16) 0%, transparent 72%);
+}
+[data-theme="light"] .draw-sky-stars { opacity: 0.28; filter: invert(0.75) sepia(0.5); }
+[data-theme="light"] .draw-sky-orbits { filter: brightness(0.52) saturate(1.15); opacity: 0.56; }
+[data-theme="light"] .draw-sky-dial { color: #7c5c38; opacity: 0.11; }

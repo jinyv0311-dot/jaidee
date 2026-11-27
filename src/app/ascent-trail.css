@@ -1,0 +1,25 @@
+.ascent-vortex {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  /* Leave the near half of the ground plane inside the drawing surface. */
+  --ground-inset: calc(var(--field-ground-height) * .45);
+  bottom: calc(50% - var(--ground-inset));
+  display: block;
+  width: 100%;
+  height: calc(var(--field-rise) + var(--ground-inset));
+  pointer-events: none;
+  transform-origin: center calc(100% - var(--ground-inset));
+  filter: drop-shadow(0 0 3px #e3a66966);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ascent-vortex {
+    animation: ascent-vortex-rise 1020ms cubic-bezier(.25,.66,.24,1) both;
+  }
+}
+@keyframes ascent-vortex-rise {
+  from { transform: scaleY(.025); opacity: 0; }
+  22% { opacity: .77; }
+  to { transform: scaleY(1); opacity: 1; }
+}
