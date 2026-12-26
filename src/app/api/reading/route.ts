@@ -1,8 +1,7 @@
-import { streamText } from 'ai';
 import { getSystemPrompt, getUserPrompt } from '@/lib/ai';
 import { detectCrisis } from '@/lib/crisis';
 import { VALID_MOODS } from '@/lib/moods';
-import { checkRateLimit, createAIModel, rateLimitResponse } from '@/lib/rateLimit';
+import { checkRateLimit, rateLimitResponse, streamTextWithFallback } from '@/lib/rateLimit';
 import { SPREADS, getSpread } from '@/lib/spreads';
 import type { Tone, Locale, MoodKey, SpreadKey, DrawnCard, ReadingHistoryItem } from '@/types';
 
@@ -34,9 +33,8 @@ export async function POST(req: Request) {
   const rl = checkRateLimit(req, 'reading', 15, 5 * 60 * 1000);
   if (!rl.ok) return rateLimitResponse(rl.retryAfterSec);
 
-  const model = createAIModel('main');
   const maxTokens = Number(process.env.AI_MAX_TOKENS ?? 512);
-  if (!model) return new Response('AI not configured', { status: 500 });
+  if (!process.env.AI_API_KEY) return new Response('AI not configured', { status: 500 });
 
   let body: ReadingBody;
   try {
@@ -76,26 +74,19 @@ export async function POST(req: Request) {
   // 多张解读更长，放宽 token
   const outTokens = layout === 'single' ? maxTokens : Math.max(maxTokens, 1200);
 
-  try {
-    const result = streamText({
-      model,
-      maxRetries: 1,
-      maxOutputTokens: outTokens,
-      temperature: 0.8,
-      system: getSystemPrompt(layout, tone, locale),
-      prompt: getUserPrompt(
-        layout,
-        spreadKey,
-        normalizedVentText,
-        drawn,
-        locale,
-        normalizedTopicText,
-        readingHistory,
-        mood
-      ),
-    });
-    return result.toTextStreamResponse();
-  } catch {
-    return new Response('AI error', { status: 502 });
-  }
+  return streamTextWithFallback({
+    maxOutputTokens: outTokens,
+    temperature: 0.8,
+    system: getSystemPrompt(layout, tone, locale),
+    prompt: getUserPrompt(
+      layout,
+      spreadKey,
+      normalizedVentText,
+      drawn,
+      locale,
+      normalizedTopicText,
+      readingHistory,
+      mood
+    ),
+  });
 }

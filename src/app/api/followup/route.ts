@@ -1,7 +1,6 @@
-import { streamText } from 'ai';
 import { cardName } from '@/lib/cardName';
 import { detectCrisis } from '@/lib/crisis';
-import { checkRateLimit, createAIModel, rateLimitResponse } from '@/lib/rateLimit';
+import { checkRateLimit, rateLimitResponse, streamTextWithFallback } from '@/lib/rateLimit';
 import type { ConversationMessage, DrawnCard, Locale, Tone } from '@/types';
 
 export const runtime = 'nodejs';
@@ -91,8 +90,7 @@ export async function POST(req: Request) {
   const rl = checkRateLimit(req, 'followup', 24, 5 * 60 * 1000);
   if (!rl.ok) return rateLimitResponse(rl.retryAfterSec);
 
-  const model = createAIModel('main');
-  if (!model) return new Response('AI not configured', { status: 500 });
+  if (!process.env.AI_API_KEY) return new Response('AI not configured', { status: 500 });
 
   let body: FollowupBody;
   try {
@@ -119,18 +117,10 @@ export async function POST(req: Request) {
   const tone: Tone = VALID_TONES.has(body.tone) ? body.tone : 'gentle';
   const locale: Locale = VALID_LOCALES.has(body.locale) ? body.locale : 'th';
 
-  try {
-    const result = streamText({
-      model,
-      maxRetries: 1,
-      maxOutputTokens: 650,
-      temperature: 0.75,
-      system: systemPrompt(locale, tone),
-      prompt: userPrompt({ ...body, question, tone, locale }),
-    });
-
-    return result.toTextStreamResponse();
-  } catch {
-    return new Response('AI error', { status: 502 });
-  }
+  return streamTextWithFallback({
+    maxOutputTokens: 650,
+    temperature: 0.75,
+    system: systemPrompt(locale, tone),
+    prompt: userPrompt({ ...body, question, tone, locale }),
+  });
 }
