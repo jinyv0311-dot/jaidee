@@ -16,7 +16,8 @@ import '@/app/carousel-rail.css';
 const CHARGE_MS = 1200;
 const OPENING_MS = 950;
 const SLOT_LANDING_MS = 360;
-const ASCENT_AND_HOLD_MS = 2550;
+const ASCENT_AND_HOLD_MS = 2200;
+const HANDOFF_MS = 380;
 const CAROUSEL_SPEED = 1.15; // cards / second
 
 const RAIL_EDGE = 4.65;
@@ -50,7 +51,7 @@ export function ShuffleDeck() {
     card?: string;
   } | null>(null);
 
-  const [phase, setPhase] = useState<'charging' | 'opening' | 'fanned' | 'settling' | 'gathering'>('charging');
+  const [phase, setPhase] = useState<'charging' | 'opening' | 'fanned' | 'settling' | 'gathering' | 'handoff'>('charging');
   const [holding, setHolding] = useState(false);
   const [picked, setPicked] = useState<number[]>([]);
   const [hover, setHover] = useState<number | null>(null);
@@ -83,11 +84,12 @@ export function ShuffleDeck() {
   );
 
   // 直接将 3D 弧形轨迹写入可见卡牌 DOM，60fps 下零 React VDOM 开销
+  // 升级：悬停卡牌大幅抬起（-24px + 放大 7%），相邻左右牌自动向两侧避让留出呼吸感（真实拨牌手感）
   const applyRailTransforms = useCallback(() => {
     const currentScroll = scrollRef.current;
     const { picked: curPicked, hover: curHover, paused: curPaused, dragging: curDragging, phase: curPhase } =
       liveStateRef.current;
-    const isGathering = curPhase === 'gathering';
+    const isGathering = curPhase === 'gathering' || curPhase === 'handoff';
 
     cardNodesRef.current.forEach((node, i) => {
       const offset = circularOffsetFrom(i, currentScroll);
@@ -100,23 +102,37 @@ export function ShuffleDeck() {
       const isPicked = curPicked.includes(i);
       const isHover = !isGathering && curHover === i;
       const proximity = Math.max(0, 1 - distance / RAIL_EDGE);
-      const spread = 2.88 * Math.tanh(offset * 0.39);
-      const height = 0.59 + 0.41 * Math.exp(-distance * 0.45);
-      const angle = 88 * Math.tanh(offset * 0.37);
-      const width = 0.76 + 0.24 * Math.exp(-distance);
-      const lift = isPicked || isHover ? -2 : 0;
+
+      // 邻牌避让：当某张牌被悬停时，其左右 1~2 张邻居顺滑向两边让出空间
+      let neighborPart = 0;
+      if (!isGathering && !curDragging && curHover !== null && curHover !== i) {
+        const deltaFromHover = circularOffsetFrom(i, curHover);
+        const absDelta = Math.abs(deltaFromHover);
+        if (absDelta > 0.1 && absDelta <= 2.4) {
+          neighborPart = Math.sign(deltaFromHover) * (0.26 / (absDelta + 0.35));
+        }
+      }
+
+      const spread = 2.88 * Math.tanh(offset * 0.39) + neighborPart;
+      const baseHeight = 0.59 + 0.41 * Math.exp(-distance * 0.45);
+      const baseWidth = 0.76 + 0.24 * Math.exp(-distance);
+      const hoverScale = isHover ? 1.075 : isPicked ? 1.03 : 1;
+      const width = baseWidth * hoverScale;
+      const height = baseHeight * hoverScale;
+      const angle = isHover ? 0 : 88 * Math.tanh(offset * 0.37);
+      const lift = isHover ? -24 : isPicked ? -10 : 0;
       const opacity = Math.min(1, (RAIL_EDGE - distance) * 2);
-      const zIndex = Math.round(100 + proximity * 100);
+      const zIndex = isHover ? 260 : isPicked ? 220 : Math.round(100 + proximity * 100);
       const shade = isPicked || isHover ? 0 : (1 - proximity) * 0.48;
       const dealOrder = Math.abs(Math.round(offset)) * 2 - (offset < 0 ? 1 : 0);
 
       node.style.opacity = opacity.toFixed(3);
       node.style.pointerEvents = isGathering || opacity < 0.45 ? 'none' : 'auto';
-      node.style.transform = `translateX(calc(var(--rail-card-w) * ${spread.toFixed(4)})) translateY(${((1 - height) * 38 + lift).toFixed(2)}px) perspective(650px) rotateY(${angle.toFixed(2)}deg) scale(${width.toFixed(4)},${height.toFixed(4)})`;
+      node.style.transform = `translateX(calc(var(--rail-card-w) * ${spread.toFixed(4)})) translateY(${((1 - baseHeight) * 38 + lift).toFixed(2)}px) perspective(650px) rotateY(${angle.toFixed(2)}deg) scale(${width.toFixed(4)},${height.toFixed(4)})`;
       node.style.zIndex = String(zIndex);
       node.style.setProperty('--card-shade', shade.toFixed(3));
       node.style.setProperty('--deal-order', String(dealOrder));
-      node.style.transitionDuration = curDragging || !curPaused ? '0ms' : '260ms';
+      node.style.transitionDuration = curDragging || !curPaused ? '0ms' : '240ms';
     });
   }, [circularOffsetFrom]);
 
@@ -289,12 +305,20 @@ export function ShuffleDeck() {
   }, [phase, needPick]);
 
   useEffect(() => {
-    if (phase !== 'settling' && phase !== 'gathering') return;
+    if (phase !== 'settling' && phase !== 'gathering' && phase !== 'handoff') return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const id =
-      phase === 'settling'
-        ? setTimeout(() => setPhase('gathering'), reduced ? 0 : SLOT_LANDING_MS)
-        : setTimeout(() => confirmPicks(picked), reduced ? 260 : ASCENT_AND_HOLD_MS);
+    if (phase === 'settling') {
+      const id = setTimeout(() => setPhase('gathering'), reduced ? 0 : SLOT_LANDING_MS);
+      return () => clearTimeout(id);
+    }
+    if (phase === 'gathering') {
+      const id = setTimeout(
+        () => (reduced ? confirmPicks(picked) : setPhase('handoff')),
+        reduced ? 220 : ASCENT_AND_HOLD_MS
+      );
+      return () => clearTimeout(id);
+    }
+    const id = setTimeout(() => confirmPicks(picked), HANDOFF_MS);
     return () => clearTimeout(id);
   }, [phase, picked, confirmPicks]);
 
@@ -345,6 +369,46 @@ export function ShuffleDeck() {
   const onCardLeave = () => {
     setHover(null);
     setPaused(false);
+  };
+
+  // 选中卡牌瞬间：在指尖/牌心绽放 14 枚细碎金色星尘微粒（零额外 DOM 驻留）
+  const spawnPickSparks = (cardIdx: number) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const sourceNode = cardNodesRef.current.get(cardIdx);
+    if (!sourceNode) return;
+    const rect = sourceNode.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    for (let k = 0; k < 14; k++) {
+      const spark = document.createElement('span');
+      spark.className = 'pick-click-spark';
+      const angle = (k / 14) * Math.PI * 2 + (k % 3) * 0.22;
+      const dist = 36 + (k % 4) * 18;
+      const size = k % 3 === 0 ? 8 : 5;
+      spark.style.left = `${cx}px`;
+      spark.style.top = `${cy}px`;
+      spark.style.width = `${size}px`;
+      spark.style.height = `${size}px`;
+      document.body.appendChild(spark);
+
+      const tx = Math.cos(angle) * dist;
+      const ty = Math.sin(angle) * dist - 14;
+      const anim = spark.animate(
+        [
+          { transform: 'translate(-50%, -50%) scale(0.4)', opacity: 1 },
+          { transform: `translate(calc(-50% + ${(tx * 0.7).toFixed(1)}px), calc(-50% + ${(ty * 0.7).toFixed(1)}px)) scale(1.15)`, opacity: 0.9, offset: 0.45 },
+          { transform: `translate(calc(-50% + ${tx.toFixed(1)}px), calc(-50% + ${ty.toFixed(1)}px)) scale(0)`, opacity: 0 },
+        ],
+        {
+          duration: 460 + (k % 3) * 70,
+          easing: 'cubic-bezier(0.16, 0.84, 0.3, 1)',
+          fill: 'forwards',
+        }
+      );
+      anim.onfinish = () => spark.remove();
+      anim.oncancel = () => spark.remove();
+    }
   };
 
   // FLIP 物理飞牌：从走马灯里被点中的那张牌原位置起飞，沿抛物线弧度精准落入底部对应牌槽
@@ -450,6 +514,7 @@ export function ShuffleDeck() {
       return;
     }
     const next = [...picked, i];
+    spawnPickSparks(i);
     flyCardToSlot(i, next.length - 1);
     playSound('pick', next.length - 1);
     setPicked(next);
@@ -580,14 +645,15 @@ export function ShuffleDeck() {
     );
   }
 
-  // —— 第2/3步 UI：走马灯牌轮（gathering 时进入飞拢高潮）——
-  const gathering = phase === 'gathering';
+  // —— 第2/3步 UI：走马灯牌轮（gathering 时进入飞拢高潮，handoff 柔和溶隐衔接翻牌页）——
+  const gathering = phase === 'gathering' || phase === 'handoff';
   return (
     <div
       className="pick-layout w-full text-center"
       ref={layoutRef}
       data-opening={phase === 'opening'}
       data-completing={phase === 'settling' || gathering}
+      data-handoff={phase === 'handoff'}
     >
       <div className="pick-copy">
         {redrawNotice && !gathering && <p className="redraw-banner">✦ {t.redrawNotice}</p>}

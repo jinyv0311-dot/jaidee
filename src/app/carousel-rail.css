@@ -106,3 +106,18 @@
   background: #16141b url('/card-backs/moon-orbit.svg') center / 100% 100% no-repeat;
   will-change: transform, opacity;
 }
+
+/* 选牌瞬间的十字金色星芒爆发粒子 */
+.pick-click-spark {
+  position: fixed;
+  z-index: 65;
+  pointer-events: none;
+  background: #fae4b8;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 5px rgba(242, 196, 118, 0.85));
+  will-change: transform, opacity;
+}
+[data-theme="light"] .pick-click-spark {
+  background: #b8823c;
+  filter: drop-shadow(0 0 4px rgba(184, 130, 60, 0.55));
+}
