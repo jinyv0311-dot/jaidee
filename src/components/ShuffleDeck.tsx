@@ -35,10 +35,20 @@ export function ShuffleDeck() {
   const initialCenter = Math.floor(count / 2);
 
   const scrollRef = useRef<number>(initialCenter);
+  const velocityRef = useRef<number>(0);
+  const inertiaRafRef = useRef<number>(0);
   const [centerIdx, setCenterIdx] = useState<number>(initialCenter);
   const cardNodesRef = useRef<Map<number, HTMLButtonElement>>(new Map());
   const mousePosition = useRef<{ x: number; y: number } | null>(null);
-  const gesture = useRef<{ x: number; start: number; moved: boolean; card?: string } | null>(null);
+  const gesture = useRef<{
+    x: number;
+    lastX: number;
+    lastTime: number;
+    vx: number;
+    start: number;
+    moved: boolean;
+    card?: string;
+  } | null>(null);
 
   const [phase, setPhase] = useState<'charging' | 'opening' | 'fanned' | 'settling' | 'gathering'>('charging');
   const [holding, setHolding] = useState(false);
@@ -138,6 +148,10 @@ export function ShuffleDeck() {
     if (chargeRafRef.current) {
       cancelAnimationFrame(chargeRafRef.current);
       chargeRafRef.current = 0;
+    }
+    if (inertiaRafRef.current) {
+      cancelAnimationFrame(inertiaRafRef.current);
+      inertiaRafRef.current = 0;
     }
     if (resumeRef.current) {
       clearTimeout(resumeRef.current);
@@ -333,6 +347,102 @@ export function ShuffleDeck() {
     setPaused(false);
   };
 
+  // FLIP 物理飞牌：从走马灯里被点中的那张牌原位置起飞，沿抛物线弧度精准落入底部对应牌槽
+  const flyCardToSlot = (cardIdx: number, slotOrder: number) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const sourceNode = cardNodesRef.current.get(cardIdx);
+    const targetSlots = layoutRef.current?.querySelectorAll<HTMLElement>('.pick-tableau-target');
+    const targetNode = targetSlots?.[slotOrder];
+    if (!sourceNode || !targetNode) return;
+
+    const from = sourceNode.getBoundingClientRect();
+    const to = targetNode.getBoundingClientRect();
+    const ghost = document.createElement('div');
+    ghost.className = 'flying-pick-ghost';
+    ghost.style.left = `${from.left}px`;
+    ghost.style.top = `${from.top}px`;
+    ghost.style.width = `${from.width}px`;
+    ghost.style.height = `${from.height}px`;
+    document.body.appendChild(ghost);
+
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    const scaleEnd = Math.max(0.45, to.width / Math.max(1, from.width));
+
+    const anim = ghost.animate(
+      [
+        {
+          transform: 'translate3d(0, 0, 0) scale(1.06) rotateZ(0deg)',
+          opacity: 1,
+          filter: 'drop-shadow(0 12px 24px rgba(236, 192, 118, 0.55))',
+        },
+        {
+          transform: `translate3d(${(dx * 0.48).toFixed(1)}px, ${(dy * 0.35 - 42).toFixed(1)}px, 0) scale(${((1.06 + scaleEnd) * 0.54).toFixed(3)}) rotateZ(${dx >= 0 ? 7 : -7}deg)`,
+          opacity: 1,
+          offset: 0.45,
+          filter: 'drop-shadow(0 24px 36px rgba(236, 192, 118, 0.65))',
+        },
+        {
+          transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scaleEnd.toFixed(3)}) rotateX(48deg) rotateZ(0deg)`,
+          opacity: 0.12,
+          filter: 'drop-shadow(0 4px 12px rgba(236, 192, 118, 0.25))',
+        },
+      ],
+      {
+        duration: 420,
+        easing: 'cubic-bezier(0.22, 0.88, 0.32, 1)',
+        fill: 'forwards',
+      }
+    );
+    anim.onfinish = () => ghost.remove();
+    anim.oncancel = () => ghost.remove();
+  };
+
+  // 甩动惯性滑行 + 磁吸落定（真实阻尼物理，告别生硬截断）
+  const startInertiaGlide = (initialVelocity: number) => {
+    if (inertiaRafRef.current) cancelAnimationFrame(inertiaRafRef.current);
+    velocityRef.current = Math.max(-18, Math.min(18, initialVelocity));
+
+    if (Math.abs(velocityRef.current) < 0.35) {
+      updateScroll(Math.round(scrollRef.current));
+      setPaused(false);
+      return;
+    }
+
+    let last = 0;
+    const step = (now: number) => {
+      if (!last) last = now;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      updateScroll(scrollRef.current + velocityRef.current * dt);
+      // 指数阻尼摩擦，越接近静止越柔和磁吸到整数牌位
+      velocityRef.current *= Math.pow(0.045, dt);
+
+      if (Math.abs(velocityRef.current) > 0.28) {
+        inertiaRafRef.current = requestAnimationFrame(step);
+      } else {
+        inertiaRafRef.current = 0;
+        const target = Math.round(scrollRef.current);
+        const snapStart = scrollRef.current;
+        const snapT0 = now;
+        const snapAnim = (tNow: number) => {
+          const p = Math.min(1, (tNow - snapT0) / 190);
+          const eased = 1 - Math.pow(1 - p, 3);
+          updateScroll(snapStart + (target - snapStart) * eased);
+          if (p < 1) {
+            inertiaRafRef.current = requestAnimationFrame(snapAnim);
+          } else {
+            inertiaRafRef.current = 0;
+            setPaused(false);
+          }
+        };
+        inertiaRafRef.current = requestAnimationFrame(snapAnim);
+      }
+    };
+    inertiaRafRef.current = requestAnimationFrame(step);
+  };
+
   const pick = (i: number) => {
     if (phase !== 'fanned' || picked.length >= needPick) return;
     if (picked.includes(i)) {
@@ -340,6 +450,7 @@ export function ShuffleDeck() {
       return;
     }
     const next = [...picked, i];
+    flyCardToSlot(i, next.length - 1);
     playSound('pick', next.length - 1);
     setPicked(next);
     setPaused(true);
@@ -348,13 +459,13 @@ export function ShuffleDeck() {
       const copy = layoutRef.current?.querySelector<HTMLElement>('.pick-copy');
       if (copy) copy.style.minHeight = `${copy.getBoundingClientRect().height}px`;
       setHover(null);
-      setTimeout(() => playSound('complete'), 260);
+      setTimeout(() => playSound('complete'), 280);
       setPhase('settling');
     } else {
       resumeRef.current = setTimeout(() => {
         setHover(null);
         setPaused(false);
-      }, 520);
+      }, 540);
     }
   };
 
@@ -501,6 +612,9 @@ export function ShuffleDeck() {
           clearTimer();
           gesture.current = {
             x: e.clientX,
+            lastX: e.clientX,
+            lastTime: e.timeStamp,
+            vx: 0,
             start: scrollRef.current,
             moved: false,
             card: (e.target as Element).closest<HTMLElement>('button[data-idx]')?.dataset.idx,
@@ -512,6 +626,11 @@ export function ShuffleDeck() {
           const g = gesture.current;
           if (!g || !e.isPrimary) return;
           const dx = e.clientX - g.x;
+          const dt = Math.max(1, e.timeStamp - g.lastTime);
+          const instantVx = -((e.clientX - g.lastX) / 40) / (dt / 1000);
+          g.vx = g.vx * 0.65 + instantVx * 0.35;
+          g.lastX = e.clientX;
+          g.lastTime = e.timeStamp;
           if (!g.moved && Math.abs(dx) > 8) {
             g.moved = true;
             setDragging(true);
@@ -523,9 +642,12 @@ export function ShuffleDeck() {
           if (!g || !e.isPrimary) return;
           gesture.current = null;
           setDragging(false);
-          setPaused(false);
-          if (g.moved) updateScroll(Math.round(scrollRef.current));
-          else if (g.card !== undefined) pick(Number(g.card));
+          if (g.moved) {
+            startInertiaGlide(g.vx);
+          } else {
+            setPaused(false);
+            if (g.card !== undefined) pick(Number(g.card));
+          }
         }}
         onPointerCancel={() => {
           gesture.current = null;

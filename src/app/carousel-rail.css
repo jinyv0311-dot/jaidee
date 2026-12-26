@@ -95,3 +95,14 @@
     animation: pick-copy-arrive 400ms 240ms ease-out backwards;
   }
 }
+
+/* FLIP 飞牌入槽残影：模拟真实卡牌从走马灯起飞划过抛物线落入牌阵槽位 */
+.flying-pick-ghost {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  border-radius: 12%;
+  border: 1.5px solid #f4d89f;
+  background: #16141b url('/card-backs/moon-orbit.svg') center / 100% 100% no-repeat;
+  will-change: transform, opacity;
+}

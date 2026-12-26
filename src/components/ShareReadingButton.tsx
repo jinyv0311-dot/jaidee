@@ -442,7 +442,7 @@ export function ShareReadingActions({
             role="dialog"
             aria-modal="true"
             aria-label={t.shareCard}
-            className="fixed inset-0 flex items-center justify-center p-4 sm:p-6"
+            className="backdrop-fade-in fixed inset-0 flex items-center justify-center p-4 sm:p-6"
             style={{
               zIndex: 9999,
               background: 'rgba(8, 6, 15, 0.80)',
@@ -452,7 +452,7 @@ export function ShareReadingActions({
             onClick={() => setOpen(false)}
           >
             <div
-              className="fade-in-up flex max-h-[92dvh] w-full max-w-[430px] flex-col gap-3.5 rounded-2xl p-4 sm:p-5"
+              className="modal-spring-in flex max-h-[92dvh] w-full max-w-[430px] flex-col gap-3.5 rounded-2xl p-4 sm:p-5"
               style={{
                 background: 'color-mix(in srgb, var(--color-surface) 96%, #14111f)',
                 border: '1px solid rgba(224, 168, 106, 0.36)',

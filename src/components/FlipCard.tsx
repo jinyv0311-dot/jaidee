@@ -80,7 +80,7 @@ function CardInspectorModal({
       role="dialog"
       aria-modal="true"
       aria-label={name}
-      className="fixed inset-0 flex items-center justify-center p-4 sm:p-6"
+      className="backdrop-fade-in fixed inset-0 flex items-center justify-center p-4 sm:p-6"
       style={{
         zIndex: 9998,
         background: 'rgba(8, 6, 15, 0.78)',
@@ -90,7 +90,7 @@ function CardInspectorModal({
       onClick={onClose}
     >
       <div
-        className="card-inspector-modal fade-in-up relative grid w-full max-w-[680px] gap-6 rounded-2xl p-5 sm:grid-cols-[216px_1fr] sm:p-7"
+        className="card-inspector-modal modal-spring-in relative grid w-full max-w-[680px] gap-6 rounded-2xl p-5 sm:grid-cols-[216px_1fr] sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -234,41 +234,106 @@ export function FlipCard({
   const name = cardName(drawn.card, locale);
 
   const [flipped, setFlipped] = useState(false);
+  const [flipSettled, setFlipSettled] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const [inspecting, setInspecting] = useState(false);
   const sceneRef = useRef<HTMLDivElement>(null);
+  const springRef = useRef({
+    rx: 0,
+    ry: 0,
+    trx: 0,
+    try: 0,
+    gx: 50,
+    gy: 35,
+    tgx: 50,
+    tgy: 35,
+    active: false,
+    raf: 0,
+  });
 
   useEffect(() => {
+    let settleId: ReturnType<typeof setTimeout> | null = null;
     const id = setTimeout(() => {
       setFlipped(true);
       playSound('flip');
+      settleId = setTimeout(() => setFlipSettled(true), 860);
     }, delay);
-    return () => clearTimeout(id);
+    return () => {
+      clearTimeout(id);
+      if (settleId) clearTimeout(settleId);
+    };
   }, [delay]);
+
+  useEffect(() => {
+    const spring = springRef.current;
+    return () => {
+      if (spring.raf) cancelAnimationFrame(spring.raf);
+    };
+  }, []);
 
   const dims = size === 'sm' ? { w: 110, h: 188 } : { w: 176, h: 304 };
   const imgSrc = drawn.card.name_short ? `/cards/${drawn.card.name_short}` : null;
 
+  const ensureSpringLoop = () => {
+    const s = springRef.current;
+    if (s.raf) return;
+    const tick = () => {
+      const el = sceneRef.current;
+      if (!el) {
+        s.raf = 0;
+        return;
+      }
+      const ease = s.active ? 0.16 : 0.11;
+      s.rx += (s.trx - s.rx) * ease;
+      s.ry += (s.try - s.ry) * ease;
+      s.gx += (s.tgx - s.gx) * 0.18;
+      s.gy += (s.tgy - s.gy) * 0.18;
+
+      el.style.setProperty('--tilt-x', `${s.rx.toFixed(2)}deg`);
+      el.style.setProperty('--tilt-y', `${s.ry.toFixed(2)}deg`);
+      el.style.setProperty('--glare-x', `${s.gx.toFixed(1)}%`);
+      el.style.setProperty('--glare-y', `${s.gy.toFixed(1)}%`);
+
+      const done =
+        !s.active &&
+        Math.abs(s.rx) < 0.04 &&
+        Math.abs(s.ry) < 0.04;
+      if (done) {
+        el.style.setProperty('--tilt-x', '0deg');
+        el.style.setProperty('--tilt-y', '0deg');
+        s.rx = 0;
+        s.ry = 0;
+        s.raf = 0;
+        return;
+      }
+      s.raf = requestAnimationFrame(tick);
+    };
+    s.raf = requestAnimationFrame(tick);
+  };
+
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!flipped || e.pointerType !== 'mouse' || !sceneRef.current) return;
+    if (!flipSettled || e.pointerType !== 'mouse' || !sceneRef.current) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const rect = sceneRef.current.getBoundingClientRect();
     const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    const tiltX = (0.5 - py) * 12;
-    const tiltY = (px - 0.5) * 12;
-    sceneRef.current.style.setProperty('--tilt-x', `${tiltX.toFixed(2)}deg`);
-    sceneRef.current.style.setProperty('--tilt-y', `${tiltY.toFixed(2)}deg`);
-    sceneRef.current.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
-    sceneRef.current.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
+    const s = springRef.current;
+    s.active = true;
+    s.trx = (0.5 - py) * 14;
+    s.try = (px - 0.5) * 14;
+    s.tgx = px * 100;
+    s.tgy = py * 100;
     sceneRef.current.style.setProperty('--glare-alpha', '1');
+    ensureSpringLoop();
   };
 
   const resetPointerTilt = () => {
-    if (!sceneRef.current) return;
-    sceneRef.current.style.setProperty('--tilt-x', '0deg');
-    sceneRef.current.style.setProperty('--tilt-y', '0deg');
-    sceneRef.current.style.setProperty('--glare-alpha', '0');
+    const s = springRef.current;
+    s.active = false;
+    s.trx = 0;
+    s.try = 0;
+    sceneRef.current?.style.setProperty('--glare-alpha', '0');
+    ensureSpringLoop();
   };
 
   const inspectHint =
@@ -305,16 +370,16 @@ export function FlipCard({
               setInspecting(true);
             }
           }}
-          className={`flip-scene ${flipped ? 'is-interactive' : ''}`}
+          className={`flip-scene ${flipped ? 'is-interactive' : ''} ${flipSettled ? 'is-settled' : ''}`}
           style={{
             width: `var(--result-art-width, ${dims.w}px)`,
             height: `var(--result-art-height, ${dims.h}px)`,
           }}
         >
-          <div className={`flip-inner ${flipped ? 'flipped' : ''}`}>
+          <div className={`flip-inner ${flipped ? 'flipped' : ''} ${flipped && !flipSettled ? 'flip-airborne' : ''}`}>
             {/* 牌背 */}
             <div className="flip-face back card-back" />
-            {/* 牌面 + 实时流光金箔层 */}
+            {/* 牌面 + 揭晓流金扫光 + 实时流光金箔层 */}
             <div
               className="flip-face front card card-glow flex items-center justify-center overflow-hidden"
               style={{
@@ -334,6 +399,7 @@ export function FlipCard({
                     style={{ transform: drawn.reversed ? 'rotate(180deg) scale(1.02)' : 'scale(1.02)' }}
                     onError={() => setImgFailed(true)}
                   />
+                  {flipped && <span className="card-reveal-sweep" aria-hidden="true" />}
                   <span className="card-foil-glare" aria-hidden="true" />
                 </div>
               ) : (

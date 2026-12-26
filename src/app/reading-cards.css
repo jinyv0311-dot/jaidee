@@ -291,7 +291,7 @@
   border-color: #eed4a7;
 }
 
-/* ============ 3D 金箔微倾物理高光 & 牌面灵境端详弹窗 ============ */
+/* ============ 3D 空中抛起翻牌 + 弹簧阻尼金箔微倾 & 牌面灵境端详弹窗 ============ */
 .flip-scene.is-interactive {
   cursor: pointer;
 }
@@ -300,9 +300,49 @@
   outline-offset: 4px;
   border-radius: 14px;
 }
-.flip-scene.is-interactive .flip-inner.flipped {
+.flip-scene.is-settled .flip-inner.flipped {
   transform: rotateY(calc(180deg + var(--tilt-y, 0deg))) rotateX(var(--tilt-x, 0deg));
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: none;
+}
+.flip-scene.is-settled:active .flip-inner.flipped {
+  transform: rotateY(calc(180deg + var(--tilt-y, 0deg))) rotateX(var(--tilt-x, 0deg)) scale(0.97);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flip-inner.flip-airborne {
+    animation: tarot-airborne-flip 840ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .card-reveal-sweep {
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 30%,
+      rgba(255, 245, 214, 0.56) 49%,
+      rgba(232, 188, 118, 0.25) 58%,
+      transparent 74%
+    );
+    transform: translateX(-125%);
+    animation: card-foil-reveal-sweep 760ms cubic-bezier(0.18, 0.84, 0.3, 1) 310ms forwards;
+  }
+}
+@keyframes tarot-airborne-flip {
+  0% {
+    transform: rotateY(0deg) translate3d(0, 0, 0) scale(1);
+  }
+  40% {
+    transform: rotateY(94deg) translate3d(0, -14px, 54px) rotateZ(-3deg) scale(1.07);
+  }
+  76% {
+    transform: rotateY(186deg) translate3d(0, 2px, 6px) rotateZ(0.8deg) scale(0.992);
+  }
+  100% {
+    transform: rotateY(180deg) translate3d(0, 0, 0) rotateZ(0deg) scale(1);
+  }
+}
+@keyframes card-foil-reveal-sweep {
+  from { transform: translateX(-125%); opacity: 0.9; }
+  to { transform: translateX(135%); opacity: 0; }
 }
 .card-foil-glare {
   position: absolute;

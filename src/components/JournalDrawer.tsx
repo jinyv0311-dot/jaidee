@@ -173,7 +173,7 @@ export function JournalTrigger() {
             role="dialog"
             aria-modal="true"
             aria-label={titleText}
-            className="fixed inset-0 flex justify-end"
+            className="backdrop-fade-in fixed inset-0 flex justify-end"
             style={{
               zIndex: 9997,
               background: 'rgba(8, 6, 15, 0.68)',
@@ -183,7 +183,7 @@ export function JournalTrigger() {
             onClick={() => setOpen(false)}
           >
             <aside
-              className="fade-in-up flex h-full w-full max-w-[410px] flex-col"
+              className="drawer-slide-in flex h-full w-full max-w-[410px] flex-col"
               style={{
                 background: 'color-mix(in srgb, var(--color-surface) 96%, #13101d)',
                 borderLeft: '1px solid rgba(224, 168, 106, 0.30)',
